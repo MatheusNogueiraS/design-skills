@@ -1,0 +1,19 @@
+{
+  "skill_name": "skill-name",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A realistic request, written the way a designer would type it. Mention the input file if the eval has one: review the sign-up screen in files/example-input.md.",
+      "expected_output": "What a good result looks like, in one or two sentences, so a person can judge it at a glance.",
+      "files": ["evals/files/example-input.md"],
+      "expectations": [
+        "A statement a grader can verify from the output, e.g. 'Lists at least three issues, each with the element it affects'",
+        "Another verifiable statement, e.g. 'Every issue has a severity of high, medium or low'"
+      ],
+      "checks": [
+        { "type": "contains", "value": "severity" },
+        { "type": "not_contains", "value": "lorem ipsum" }
+      ]
+    }
+  ]
+}
