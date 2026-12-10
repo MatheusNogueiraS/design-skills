@@ -1,0 +1,22 @@
+{
+  "name": "design-skills",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Agent skills for product designers",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MatheusNogueiraS/design-skills"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "check:discovery": "bash scripts/check-discovery.sh"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

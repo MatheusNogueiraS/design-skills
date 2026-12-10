@@ -1,0 +1,43 @@
+---
+name: skill-name
+description: "Does X for Y. Use when the user asks to [task, in the words a designer would use], mentions [keywords], or shares [kind of input]."
+license: MIT
+metadata:
+  author: MatheusNogueiraS
+  version: "0.1.0"
+  internal: "true"
+---
+
+# Skill name
+
+One or two sentences: what this skill produces and why it matters.
+
+## When to use
+
+- Use when ...
+- Do not use when ... (name the skill to use instead, if there is one)
+
+## Inputs
+
+- **Required:** what the agent must have before it starts (a Figma frame link, a screen, a PRD).
+- **Optional:** what improves the result.
+- **Design context:** if a design context pack is available (a folder or skill named `*-design-context`), read the parts this task needs: `design-systems/<system>.md`, `mappings/`, `product.md`. If there is none, ask the user for the one fact the task cannot do without, and otherwise apply general good practice and say so in the output.
+
+Ask for a missing required input once, then stop.
+
+## Steps
+
+1. ...
+2. ...
+3. ...
+
+For details the agent only needs sometimes, link a file in `references/` from the step that needs it, for example: read [references/criteria.md](references/criteria.md) when scoring.
+
+## Output
+
+Describe the exact shape of the result: the format, the sections, and one short example.
+
+## Done when
+
+- [ ] A check the agent can verify on its own
+- [ ] Another check
