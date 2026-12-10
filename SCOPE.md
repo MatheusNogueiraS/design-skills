@@ -4,10 +4,10 @@ This repo holds skills that product designers use on real work. It is curated: e
 
 ## What belongs here
 
-A skill belongs here when it clears all three:
+A skill belongs here when it clears all four:
 
 1. **It is a method, not content.** It teaches the agent how to do a design task. Anything specific to one company (its design systems, product names, internal links, people) belongs in a design context pack, not in a skill.
-2. **It is proven.** It has been run on at least one real task, and it has at least 3 evals that pass at 80% or more, over 3 runs, and beat the same agent without the skill. Ideas that have not been proven yet go to `skills/in-progress/` or to a discussion.
+2. **It is proven.** It has been run on at least one real task, and it has at least 3 evals that pass at 80% or more, over 3 runs, and beat the same agent without the skill. Until then it stays a draft (see below).
 3. **It does not overlap.** If the behaviour can be composed from existing skills, it does not become a new skill: improve the existing one instead.
 4. **It works for any designer.** It does not assume one company, one design tool, one agent, one operating system or one team size. If a step is better with a specific tool (for example an MCP server for a design tool), the skill says so in `compatibility` and gives a fallback that works without it (a screenshot, an exported image, a description).
 
@@ -20,11 +20,6 @@ A skill belongs here when it clears all three:
 
 The [guard](CONTRIBUTING.md#the-guard) blocks all of this automatically, before every commit, every push and every pull request.
 
-## Buckets
+## Drafts
 
-| Bucket | Status |
-| --- | --- |
-| `design-systems/`, `ux-review/`, `handoff/`, `research/` | Published. Listed in the README and installed by default. |
-| `in-progress/` | Beta. Public for feedback, marked `metadata.internal: true` so the default install skips it. |
-
-A skill moves out of `in-progress/` when it clears the bar above.
+A skill that is not proven yet is a draft: it is marked `metadata.internal: "true"`, so the default install skips it. Removing that mark is what publishes it, once it clears the bar above.

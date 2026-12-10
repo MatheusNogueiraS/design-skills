@@ -7,7 +7,7 @@ Read [`SCOPE.md`](SCOPE.md) first. This file is the process every skill follows,
 A skill follows the [Agent Skills specification](https://agentskills.io/specification):
 
 ```
-skills/<bucket>/<skill-name>/
+skills/<skill-name>/
 ├── SKILL.md        # required: frontmatter + instructions, under 500 lines
 ├── references/     # optional: detail the agent reads only when a step needs it
 ├── scripts/        # optional: code the agent runs
@@ -24,7 +24,7 @@ Rules the validator enforces:
 
 Rules for good writing, checked in review:
 
-- The `description` says **what** the skill does and **when** to use it, in the third person, with the words a designer would actually type ("audit", "accessibility", "design file", "screen").
+- The `description` says **what** the skill does and **when** to use it, in the third person, with the words a designer would actually type (the task, the kind of input, the result).
 - The body has these sections, in this order: **When to use** (and when not to), **Inputs**, **Steps**, **Output**, **Done when**.
 - Write only what the agent does not already know. Cut general design advice; keep the method.
 - Put the most important instructions in the first 100 lines.
@@ -47,10 +47,10 @@ npm install
 ### 1. Draft
 
 ```
-cp -r templates/skill skills/in-progress/<skill-name>
+cp -r templates/skill skills/<skill-name>
 ```
 
-Rename `name` in the frontmatter (and `skill_name` in `evals/evals.json`) to match the folder, and write the skill. New skills always start in `in-progress/`.
+Rename `name` in the frontmatter (and `skill_name` in `evals/evals.json`) to match the folder, and write the skill. It starts as a draft (`metadata.internal: "true"`), hidden from the default install.
 
 ### 2. Write the evals
 
@@ -84,19 +84,19 @@ Structure, evals and the guard, the same checks that run on commit, on push and 
 
 ```
 git switch -c skill/<skill-name>
-git add skills/in-progress/<skill-name>
-git commit -m "Add <skill-name> (in progress)"
+git add skills/<skill-name>
+git commit -m "Add <skill-name> (draft)"
 git push -u origin skill/<skill-name>
 ```
 
 Paste the eval summary (`.eval-results/<skill-name>/<time>/summary.md`) in the pull request. The template has the rest of the checklist.
 
-### 6. Promote
+### 6. Publish
 
 When the skill clears the bar in `SCOPE.md`:
 
-1. Move it from `in-progress/` to its bucket and remove `metadata.internal`.
-2. Add it to the bucket's `README.md` and to the table in the top-level `README.md`.
+1. Remove `metadata.internal` from its frontmatter.
+2. Add it to `README.md`.
 3. Add a line to `CHANGELOG.md`.
 
 ### 7. Release
@@ -118,15 +118,15 @@ Each skill carries its own tests in `evals/evals.json`. The format is the one us
 
 ```json
 {
-  "skill_name": "ux-audit",
+  "skill_name": "<skill-name>",
   "evals": [
     {
       "id": 1,
-      "prompt": "Audit the checkout screen described in files/checkout.md for usability and accessibility.",
-      "expected_output": "A prioritized list of issues, each tied to an element, with a fix.",
-      "files": ["evals/files/checkout.md"],
-      "expectations": ["Flags the low-contrast price label", "Every issue has a severity"],
-      "checks": [{ "type": "contains", "value": "severity" }]
+      "prompt": "A realistic request, the way a designer would type it, using files/input.md.",
+      "expected_output": "What a good result looks like.",
+      "files": ["evals/files/input.md"],
+      "expectations": ["A statement a grader can verify from the output"],
+      "checks": [{ "type": "contains", "value": "a word the output must have" }]
     }
   ]
 }
@@ -141,7 +141,7 @@ Each skill carries its own tests in `evals/evals.json`. The format is the one us
 | Option | Default | |
 | --- | --- | --- |
 | `--agent` | `claude` | `claude`, `codex`, or `custom` with `EVAL_AGENT_CMD` (any command that reads the prompt on stdin) |
-| `--runs` | `1` | runs per eval; use 3 before promoting, to see variance |
+| `--runs` | `1` | runs per eval; use 3 before publishing, to see variance |
 | `--only` | all | comma-separated eval ids |
 | `--no-baseline` | off | skip the runs without the skill |
 | `--min-pass` | `0.8` | pass rate the skill must reach |
