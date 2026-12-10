@@ -1,8 +1,7 @@
 // Rules for the guard: what must never be published from this repo.
 //
 // Every rule works without any setup by the user. Company identity is derived
-// automatically from the machine (git email domain, Windows AD domain) and can
-// be extended with GUARD_PRIVATE_TERMS or a local .private-terms file.
+// automatically from the machine (git email domain, Windows AD domain).
 
 const PUBLIC_EMAIL_DOMAINS = new Set([
   "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com",
@@ -75,7 +74,7 @@ export const RULES = {
   "private-link": "Links to files in workspace tools are private by default and point to company work. Remove the link or move it to your design context pack.",
   "internal-url": "Internal hosts and addresses reveal company infrastructure. Remove the link or move it to your design context pack.",
   "personal-data": "Personal data (emails, documents, card numbers) must not be published. Replace it with a placeholder such as name@example.com.",
-  "company-term": "This names your company (detected from your machine or your private terms). Skills must stay generic: move company content to your design context pack.",
+  "company-term": "This names your company (detected from your machine). Skills must stay generic: move company content to your design context pack.",
   "media-file": "Images, videos and design files can leak unreleased work. If it is safe (for example an illustration you made), add it to guard.allow.json with a reason.",
   "large-file": "Files over 1 MB do not belong in a skills repo. Link to the source instead.",
 };
@@ -93,9 +92,9 @@ export function labelFromDomain(domain) {
 
 /**
  * Builds the list of company terms without asking the user for anything.
- * @param {{emails?: string[], adDomain?: string, extraTerms?: string[]}} sources
+ * @param {{emails?: string[], adDomain?: string}} sources
  */
-export function deriveCompanyTerms({ emails = [], adDomain = "", extraTerms = [] } = {}) {
+export function deriveCompanyTerms({ emails = [], adDomain = "" } = {}) {
   const terms = new Set();
   for (const email of emails) {
     if (/^(no-?reply|noreply|donotreply|do-not-reply)@/i.test(email.trim())) continue; // service addresses, not an employer
@@ -109,10 +108,6 @@ export function deriveCompanyTerms({ emails = [], adDomain = "", extraTerms = []
     for (const part of adDomain.toLowerCase().split(".")) {
       if (part.length >= 3 && !INTERNAL_TLDS.has(part) && !["com", "net", "org", "corp", "ad", "domain"].includes(part)) terms.add(part);
     }
-  }
-  for (const term of extraTerms) {
-    const clean = term.trim().toLowerCase();
-    if (clean && !clean.startsWith("#")) terms.add(clean);
   }
   return [...terms];
 }

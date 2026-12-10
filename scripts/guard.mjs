@@ -70,12 +70,7 @@ function pushFiles(stdin) {
 
 function companyTerms() {
   const emails = [gitText("config", "user.email"), gitText("config", "--global", "user.email")].filter(Boolean);
-  const termsFile = resolve(root, ".private-terms");
-  const extraTerms = [
-    ...(process.env.GUARD_PRIVATE_TERMS ?? "").split(/[,\n]/),
-    ...(existsSync(termsFile) ? readFileSync(termsFile, "utf8").split(/\r?\n/) : []),
-  ];
-  return deriveCompanyTerms({ emails, adDomain: process.env.USERDNSDOMAIN ?? "", extraTerms });
+  return deriveCompanyTerms({ emails, adDomain: process.env.USERDNSDOMAIN ?? "" });
 }
 
 function loadAllowlist() {

@@ -1,5 +1,4 @@
 node_modules/
-.private-terms
 *-design-context/
 !templates/design-context/
 .DS_Store

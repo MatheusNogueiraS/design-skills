@@ -20,7 +20,7 @@ Rules the validator enforces:
 - `description` is 1-1024 characters with no `<` or `>`.
 - `SKILL.md` stays under 500 lines and under 20,000 bytes.
 - Every relative link in a skill points to a file that exists, at most one level below `SKILL.md`.
-- No credentials anywhere, and none of your private terms (see below).
+- No credentials or private content anywhere (see [The guard](#the-guard)).
 
 Rules for good writing, checked in review:
 
@@ -165,6 +165,5 @@ The guard makes sure nothing private is ever published, with no list to maintain
 
 When it blocks, it shows the file, the line and how to fix it. Matches are masked in the output.
 
-- **More terms:** to also block project code names, add them to a `.private-terms` file (one per line; ignored by git), or as a comma-separated `GUARD_PRIVATE_TERMS` repo secret for CI.
 - **False positive:** add an entry to `guard.allow.json` with the rule, the file and a reason. It is reviewed in the pull request like code.
 - **Skipped hooks** (`git commit --no-verify`) are caught on GitHub: the same guard runs on every pull request, and `main` only accepts changes that pass.

@@ -25,9 +25,6 @@ jobs:
 
       - name: Guard (nothing private is published)
         run: node scripts/guard.mjs --all
-        env:
-          # Optional repo secret: extra private terms, comma-separated.
-          GUARD_PRIVATE_TERMS: ${{ secrets.GUARD_PRIVATE_TERMS }}
 
       - name: Skill structure and evals
         run: npm run validate
