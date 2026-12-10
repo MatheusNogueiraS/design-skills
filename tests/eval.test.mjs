@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 test("runs evals with and without the skill, grades and reports", () => {
   const tmp = mkdtempSync(join(tmpdir(), "eval-test-"));
   try {
-    const skill = join(tmp, "skills", "ux-review", "fixture-skill");
+    const skill = join(tmp, "skills", "fixture-skill");
     mkdirSync(join(skill, "evals"), { recursive: true });
     writeFileSync(join(skill, "SKILL.md"), "---\nname: fixture-skill\ndescription: Test fixture.\n---\n# Fixture\n");
     writeFileSync(join(skill, "evals", "evals.json"), JSON.stringify({
@@ -48,7 +48,7 @@ test("runs evals with and without the skill, grades and reports", () => {
 test("an agent that cannot run is reported as an agent error, not as a 0% score", () => {
   const tmp = mkdtempSync(join(tmpdir(), "eval-test-"));
   try {
-    const skill = join(tmp, "skills", "ux-review", "fixture-skill");
+    const skill = join(tmp, "skills", "fixture-skill");
     mkdirSync(join(skill, "evals"), { recursive: true });
     writeFileSync(join(skill, "SKILL.md"), "---\nname: fixture-skill\ndescription: Test fixture.\n---\n# Fixture\n");
     writeFileSync(join(skill, "evals", "evals.json"), JSON.stringify({
