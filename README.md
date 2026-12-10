@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-black.svg)](https://agentskills.io)
 
-Agent skills for product designers. Each skill teaches an AI agent a design method, such as auditing a screen for accessibility, writing a handoff spec or synthesizing research, so it does the work the way a senior designer would.
+Agent skills for product designers. Each skill teaches an AI agent a design method, so it does the work the way a senior designer would.
 
 Built to work for any designer:
 
@@ -28,18 +28,6 @@ npx skills add MatheusNogueiraS/design-skills --skill <skill-name> -g
 npx skills add MatheusNogueiraS/design-skills --list
 ```
 
-## Skills
-
-| Bucket | What it covers |
-| --- | --- |
-| [`design-systems/`](skills/design-systems) | Design system context, migration between systems, token and component audits |
-| [`ux-review/`](skills/ux-review) | Heuristic review, accessibility, UX writing, design critique |
-| [`handoff/`](skills/handoff) | Specs for engineering, design QA of the built product |
-| [`research/`](skills/research) | Interview guides, research synthesis |
-| [`in-progress/`](skills/in-progress) | Beta skills, public for feedback, hidden from the default install |
-
-No skill is published yet. A skill lands here only after it is proven (see [Quality](#quality)).
-
 ## How it works
 
 ```
@@ -47,7 +35,7 @@ No skill is published yet. A skill lands here only after it is proven (see [Qual
                        └───► design context (your product and systems, private)
 ```
 
-A skill knows *how* to audit a screen. It does not know *your* product. That goes in a **design context** pack that you keep private:
+A skill knows *how* to do a task. It does not know *your* product. That goes in a **design context** pack that you keep private:
 
 ```
 my-design-context/

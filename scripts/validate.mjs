@@ -17,7 +17,6 @@ const MAX_LINES = 500;
 const MAX_BYTES = 20000;
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED = ["claude", "anthropic"];
-const IN_PROGRESS = "in-progress";
 const IGNORED_DIRS = new Set([".git", "node_modules"]);
 const MIN_EVALS_PUBLISHED = 3;
 const quiet = process.argv.includes("--quiet");
@@ -139,13 +138,8 @@ function checkSkill(file, { isTemplate = false } = {}) {
   if (lines >= MAX_LINES) fail(where, `${lines} lines (keep SKILL.md under ${MAX_LINES}; move detail to references/)`);
   if (bytes >= MAX_BYTES) fail(where, `${bytes} bytes (keep SKILL.md under ${MAX_BYTES}; move detail to references/)`);
 
-  // bucket rules
-  if (!isTemplate) {
-    const bucket = rel(dir).split("/")[1];
-    if (bucket === IN_PROGRESS && !isInternal(data)) fail(where, "skills in in-progress/ need `metadata.internal: \"true\"`");
-    if (bucket !== IN_PROGRESS && isInternal(data)) fail(where, "published skills must not set `metadata.internal`; remove it when promoting");
-    if (rel(dir).split("/").length !== 3) fail(where, "skills live at skills/<bucket>/<skill-name>/SKILL.md");
-  }
+  // location
+  if (!isTemplate && rel(dir).split("/").length !== 2) fail(where, "skills live at skills/<skill-name>/SKILL.md");
 
   // relative links inside the skill
   for (const md of walk(dir)) {
@@ -163,8 +157,7 @@ function checkSkill(file, { isTemplate = false } = {}) {
   }
   // evals
   if (typeof name === "string") {
-    const bucket = isTemplate ? null : rel(dir).split("/")[1];
-    checkEvals(dir, name, { required: !isTemplate && bucket !== IN_PROGRESS });
+    checkEvals(dir, name, { required: !isTemplate && !isInternal(data) }); // drafts may still be writing them
   }
   return name;
 }
