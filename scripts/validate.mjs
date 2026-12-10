@@ -1,13 +1,11 @@
-// Validates every skill in this repo against the Agent Skills specification
-// (https://agentskills.io/specification) and the rules in CONTRIBUTING.md, and
-// scans the whole repo for credentials and private terms.
+// Validates the structure of every skill against the Agent Skills specification
+// (https://agentskills.io/specification), the rules in CONTRIBUTING.md and the
+// eval requirements in SCOPE.md. Content that must never be published
+// (credentials, private links, company names) is checked by scripts/guard.mjs.
 //
-// Usage: npm run validate
-//
-// Private terms: list one per line in .private-terms at the repo root (ignored
-// by git). Lines starting with # are comments. Matching ignores case.
+// Usage: npm run validate [-- --quiet]
 
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
@@ -21,26 +19,8 @@ const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED = ["claude", "anthropic"];
 const IN_PROGRESS = "in-progress";
 const IGNORED_DIRS = new Set([".git", "node_modules"]);
-const TEXT_EXT = /\.(md|mdx|txt|json|ya?ml|mjs|cjs|js|ts|py|sh|ps1|html|css|csv|toml)$/i;
-
-const SECRET_PATTERNS = [
-  ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
-  ["GitHub token", /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b/],
-  ["Figma token", /\bfigd_[A-Za-z0-9_-]{20,}\b/],
-  ["Anthropic key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/],
-  ["OpenAI key", /\bsk-(proj-)?[A-Za-z0-9]{32,}\b/],
-  ["Slack token", /\bxox[abposr]-[A-Za-z0-9-]{10,}\b/],
-  ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
-  ["Private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-];
-// Links to files in design tools are private by default. Public community
-// pages are fine. Add patterns here for other tools as people report them.
-const DESIGN_FILE_PATTERNS = [
-  ["Figma", /figma\.com\/(design|file|proto|board|slides|make)\/[A-Za-z0-9]{10,}/i],
-  ["Penpot", /penpot\.app\/#\/(workspace|view)/i],
-  ["Sketch", /sketch\.com\/s\/[A-Za-z0-9-]{8,}/i],
-  ["Framer", /framer\.com\/projects\//i],
-];
+const MIN_EVALS_PUBLISHED = 3;
+const quiet = process.argv.includes("--quiet");
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -68,6 +48,54 @@ function frontmatter(file) {
 function isInternal(data) {
   const value = data?.metadata?.internal;
   return value === true || value === "true" || value === "1";
+}
+
+
+const CHECK_TYPES = new Set(["contains", "not_contains", "regex"]);
+
+// evals/evals.json follows the schema of Anthropic's skill-creator, plus an
+// optional "checks" list of deterministic assertions.
+function checkEvals(dir, name, { required }) {
+  const file = join(dir, "evals", "evals.json");
+  const where = rel(file);
+  if (!existsSync(file)) {
+    if (required) fail(rel(dir), `published skills need ${MIN_EVALS_PUBLISHED}+ evals in evals/evals.json (see templates/skill/evals/)`);
+    return;
+  }
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    return fail(where, `not valid JSON: ${error.message}`);
+  }
+  if (data.skill_name !== name) fail(where, `"skill_name" is "${data.skill_name}" but the skill is "${name}"`);
+  if (!Array.isArray(data.evals) || data.evals.length === 0) return fail(where, `"evals" must be a non-empty list`);
+  if (required && data.evals.length < MIN_EVALS_PUBLISHED) fail(where, `published skills need at least ${MIN_EVALS_PUBLISHED} evals (found ${data.evals.length})`);
+  const ids = new Set();
+  data.evals.forEach((ev, i) => {
+    const at = `${where} eval #${i + 1}`;
+    if (!Number.isInteger(ev.id)) fail(at, `"id" must be an integer`);
+    else if (ids.has(ev.id)) fail(at, `duplicate id ${ev.id}`);
+    else ids.add(ev.id);
+    if (typeof ev.prompt !== "string" || ev.prompt.trim().length < 10) fail(at, `"prompt" must be a realistic request (10+ characters)`);
+    if (typeof ev.expected_output !== "string" || !ev.expected_output.trim()) fail(at, `"expected_output" must describe what good looks like`);
+    if (!Array.isArray(ev.expectations) || ev.expectations.length === 0 || ev.expectations.some((e) => typeof e !== "string" || !e.trim())) {
+      fail(at, `"expectations" must be a non-empty list of verifiable statements`);
+    }
+    for (const f of ev.files ?? []) {
+      if (!existsSync(resolve(dir, f))) fail(at, `file "${f}" does not exist (paths are relative to the skill folder)`);
+    }
+    for (const c of ev.checks ?? []) {
+      if (!CHECK_TYPES.has(c.type) || typeof c.value !== "string" || !c.value) fail(at, `each check needs "type" (contains, not_contains, regex) and a "value"`);
+      else if (c.type === "regex") {
+        try {
+          new RegExp(c.value, "i");
+        } catch {
+          fail(at, `check regex "${c.value}" is not valid`);
+        }
+      }
+    }
+  });
 }
 
 function checkSkill(file, { isTemplate = false } = {}) {
@@ -133,6 +161,11 @@ function checkSkill(file, { isTemplate = false } = {}) {
       else if (md === file && relative(dir, resolved).split(sep).length > 2) fail(linkWhere, `link "${target}" is more than one level deep; keep references one level below SKILL.md`);
     }
   }
+  // evals
+  if (typeof name === "string") {
+    const bucket = isTemplate ? null : rel(dir).split("/")[1];
+    checkEvals(dir, name, { required: !isTemplate && bucket !== IN_PROGRESS });
+  }
   return name;
 }
 
@@ -157,35 +190,10 @@ const template = join(root, "templates", "skill", "SKILL.md");
 if (existsSync(template)) checkSkill(template, { isTemplate: true });
 else fail("templates/skill", "SKILL.md template is missing");
 
-// 3. Credentials, private Figma links and private terms, across the whole repo
-const termsFile = join(root, ".private-terms");
-const privateTerms = existsSync(termsFile)
-  ? readFileSync(termsFile, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
-  : [];
-
-for (const file of walk(root)) {
-  if (file === termsFile || !TEXT_EXT.test(file) || statSync(file).size > 2_000_000) continue;
-  if (rel(file) === "scripts/validate.mjs") continue;
-  const lines = readFileSync(file, "utf8").split("\n");
-  lines.forEach((line, i) => {
-    const where = `${rel(file)}:${i + 1}`;
-    for (const [label, re] of SECRET_PATTERNS) if (re.test(line)) fail(where, `looks like a ${label}; remove it`);
-    for (const [tool, re] of DESIGN_FILE_PATTERNS) {
-      if (re.test(line)) fail(where, `link to a ${tool} file; these are private by default. Use a public community link or move it to a design context pack`);
-    }
-    const lower = line.toLowerCase();
-    for (const term of privateTerms) if (lower.includes(term.toLowerCase())) fail(where, `contains a private term from .private-terms ("${term}")`);
-  });
-}
-
 // Report
 if (errors.length > 0) {
   console.error(errors.map((e) => `  ✗ ${e}`).join("\n"));
   console.error(`\n${errors.length} problem(s) found.`);
   process.exit(1);
 }
-console.log(`✓ ${skillCount} skill(s) and the template are valid.`);
-console.log(`✓ No credentials or private design-file links found.`);
-console.log(privateTerms.length > 0
-  ? `✓ None of your ${privateTerms.length} private term(s) found.`
-  : "  (No .private-terms file: add one to also block your employer's name, domains and code names.)");
+if (!quiet) console.log(`✓ ${skillCount} skill(s), their evals and the template are valid.`);

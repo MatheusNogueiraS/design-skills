@@ -1,0 +1,4 @@
+{
+  "$comment": "Exceptions to the guard. Each entry needs the rule, the file (a trailing * matches a folder), optionally the exact text, and a reason. Entries are reviewed in the pull request like code.",
+  "allow": []
+}

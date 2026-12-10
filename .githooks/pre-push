@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by `npm install` (scripts/setup-hooks.mjs). Reads the refs being pushed from stdin.
+node scripts/guard.mjs --push || exit 1
+node scripts/validate.mjs --quiet || exit 1

@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  check:
     name: Validate skills
     runs-on: ubuntu-latest
     steps:
@@ -23,8 +23,17 @@ jobs:
 
       - run: npm ci
 
-      - name: Frontmatter, size, links, credentials
+      - name: Guard (nothing private is published)
+        run: node scripts/guard.mjs --all
+        env:
+          # Optional repo secret: extra private terms, comma-separated.
+          GUARD_PRIVATE_TERMS: ${{ secrets.GUARD_PRIVATE_TERMS }}
+
+      - name: Skill structure and evals
         run: npm run validate
+
+      - name: Harness tests
+        run: npm test
 
       - name: Skills CLI can discover every skill
         run: npm run check:discovery

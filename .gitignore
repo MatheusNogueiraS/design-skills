@@ -4,3 +4,4 @@ node_modules/
 !templates/design-context/
 .DS_Store
 Thumbs.db
+.eval-results/

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by `npm install` (scripts/setup-hooks.mjs). Do not edit per machine.
+node scripts/guard.mjs --staged || exit 1
+node scripts/validate.mjs --quiet || exit 1

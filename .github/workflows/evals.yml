@@ -1,0 +1,75 @@
+name: Evals
+
+# Runs a skill's evals in Claude Code, with and without the skill.
+# Start it by hand (Actions > Evals > Run workflow) or by adding the
+# "run-evals" label to a pull request. Needs the ANTHROPIC_API_KEY repo secret;
+# without it the job explains how to add one and stops.
+
+on:
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: Skill name
+        required: true
+      runs:
+        description: Runs per eval
+        default: "1"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-evals'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check for the API key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add an ANTHROPIC_API_KEY repo secret (Settings > Secrets and variables > Actions) to run evals in CI. Evals also run locally: npm run eval -- <skill>"
+            exit 1
+          fi
+
+      - run: npm install -g @anthropic-ai/claude-code
+
+      - name: Pick the skills to evaluate
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.skill }}" ]; then
+            echo "skills=${{ github.event.inputs.skill }}" >> "$GITHUB_OUTPUT"
+          else
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD -- skills/ | awk -F/ 'NF>=4 {print $3}' | sort -u | tr '\n' ' ')
+            echo "skills=$changed" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run evals
+        run: |
+          status=0
+          for skill in ${{ steps.pick.outputs.skills }}; do
+            npm run eval -- "$skill" --runs "${{ github.event.inputs.runs || '1' }}" || status=1
+            cat .eval-results/"$skill"/*/summary.md >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: .eval-results/
+          if-no-files-found: ignore

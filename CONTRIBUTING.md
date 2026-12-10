@@ -34,34 +34,53 @@ Rules for good writing, checked in review:
 
 ## The process
 
+### 0. Set up once
+
+```
+git clone https://github.com/MatheusNogueiraS/design-skills
+cd design-skills
+npm install
+```
+
+`npm install` also turns on the [guard](#the-guard): from then on every commit and every push is checked before it leaves your machine. Nothing else to configure.
+
 ### 1. Draft
 
 ```
 cp -r templates/skill skills/in-progress/<skill-name>
 ```
 
-Rename `name` in the frontmatter to match the folder and write the skill. New skills always start in `in-progress/`.
+Rename `name` in the frontmatter (and `skill_name` in `evals/evals.json`) to match the folder, and write the skill. New skills always start in `in-progress/`.
 
-### 2. Test on your machine
+### 2. Write the evals
 
-Install the skill from your local copy into the agent you use, and run it on a real task. If you can, try it in a second agent too:
+Before polishing the skill, write how you will know it works: at least 3 evals in `evals/evals.json`, each a realistic request with expectations a grader can verify. Put any input they need (a fictional screen description, a token export) in `evals/files/`. See [Evals](#evals).
+
+### 3. Run it for real
+
+Install the skill from your local copy into the agent you use and try it on a real task. If you can, try a second agent too:
 
 ```
 npx skills add . --skill <skill-name>
 ```
 
-Write down what went wrong and fix the skill until the result is good enough to ship.
-
-### 3. Validate
+Then run the evals and read the report:
 
 ```
-npm install
-npm run validate
+npm run eval -- <skill-name>
 ```
 
-To also block your own private terms (employer name, internal domains, project code names), list them one per line in a `.private-terms` file at the repo root. The file is ignored by git, so the list never leaves your machine.
+Fix the skill (or the evals, when they test the wrong thing) until it passes.
 
-### 4. Open a pull request
+### 4. Check
+
+```
+npm run check
+```
+
+Structure, evals and the guard, the same checks that run on commit, on push and on GitHub.
+
+### 5. Open a pull request
 
 ```
 git switch -c skill/<skill-name>
@@ -70,9 +89,9 @@ git commit -m "Add <skill-name> (in progress)"
 git push -u origin skill/<skill-name>
 ```
 
-The pull request template has the checklist. GitHub runs the same validation, plus a check that the `skills` CLI can discover every skill.
+Paste the eval summary (`.eval-results/<skill-name>/<time>/summary.md`) in the pull request. The template has the rest of the checklist.
 
-### 5. Promote
+### 6. Promote
 
 When the skill clears the bar in `SCOPE.md`:
 
@@ -80,7 +99,7 @@ When the skill clears the bar in `SCOPE.md`:
 2. Add it to the bucket's `README.md` and to the table in the top-level `README.md`.
 3. Add a line to `CHANGELOG.md`.
 
-### 6. Release
+### 7. Release
 
 After the merge, tag the version:
 
@@ -89,6 +108,63 @@ git tag v<x.y.z>
 git push --tags
 ```
 
- Anyone who runs `npx skills update` gets the new version.
+Anyone who runs `npx skills update` gets the new version.
 
 Versioning: a new skill or a new capability bumps the minor version; a fix bumps the patch; a change that breaks how people call a skill bumps the major.
+
+## Evals
+
+Each skill carries its own tests in `evals/evals.json`. The format is the one used by Anthropic's skill-creator, so the files work with both tools:
+
+```json
+{
+  "skill_name": "ux-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit the checkout screen described in files/checkout.md for usability and accessibility.",
+      "expected_output": "A prioritized list of issues, each tied to an element, with a fix.",
+      "files": ["evals/files/checkout.md"],
+      "expectations": ["Flags the low-contrast price label", "Every issue has a severity"],
+      "checks": [{ "type": "contains", "value": "severity" }]
+    }
+  ]
+}
+```
+
+- `expectations` are graded by an agent that reads the answer and the files it created. Write statements that can be verified from the output, and that only a good result satisfies.
+- `checks` are optional and run without an agent: `contains`, `not_contains` or `regex`.
+- Inputs are fictional. The guard checks eval files like everything else.
+
+`npm run eval -- <skill-name>` runs every eval twice, with the skill and without it, in a clean temporary folder, and grades both. The agent never sees the expectations. Options:
+
+| Option | Default | |
+| --- | --- | --- |
+| `--agent` | `claude` | `claude`, `codex`, or `custom` with `EVAL_AGENT_CMD` (any command that reads the prompt on stdin) |
+| `--runs` | `1` | runs per eval; use 3 before promoting, to see variance |
+| `--only` | all | comma-separated eval ids |
+| `--no-baseline` | off | skip the runs without the skill |
+| `--min-pass` | `0.8` | pass rate the skill must reach |
+| `--dry-run` | off | show the plan, call no agent |
+
+Results land in `.eval-results/` (ignored by git): `summary.md` to read, `benchmark.json` and one `grading.json` per run for tools. Evals can also run on GitHub: add the `run-evals` label to a pull request, or start the **Evals** workflow by hand. That needs an `ANTHROPIC_API_KEY` repo secret.
+
+## The guard
+
+The guard makes sure nothing private is ever published, with no list to maintain. It runs before every commit, before every push and on every pull request, and blocks:
+
+| Rule | What it catches |
+| --- | --- |
+| `secret` | API keys and tokens (design tools, AI providers, cloud, GitHub), private keys, passwords in text |
+| `private-link` | Links to files in design and workspace tools: Figma, Penpot, Sketch, Framer, Zeplin, Google Docs and Drive, Notion, Miro, SharePoint, Atlassian, Slack, Teams and more. Public community pages are fine. |
+| `internal-url` | Internal hosts (`.corp`, `.local`, `intranet`...) and private IP addresses |
+| `personal-data` | Email addresses (except placeholders like `name@example.com`), CPF and CNPJ numbers, payment card numbers |
+| `company-term` | Your company's name, detected automatically from your git email domain and, on Windows, your network domain |
+| `media-file` | Images, videos, PDFs and design files, which can show unreleased work |
+| `large-file` | Files over 1 MB |
+
+When it blocks, it shows the file, the line and how to fix it. Matches are masked in the output.
+
+- **More terms:** to also block project code names, add them to a `.private-terms` file (one per line; ignored by git), or as a comma-separated `GUARD_PRIVATE_TERMS` repo secret for CI.
+- **False positive:** add an entry to `guard.allow.json` with the rule, the file and a reason. It is reviewed in the pull request like code.
+- **Skipped hooks** (`git commit --no-verify`) are caught on GitHub: the same guard runs on every pull request, and `main` only accepts changes that pass.
