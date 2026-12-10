@@ -4,14 +4,14 @@ Rename this file after the design system (lowercase, hyphens), one file per syst
 
 ## Status
 
-One of: `current` (in production), `next` (being built, not yet in production), `deprecated` (being replaced, do not use in new work).
+If this is your only design system, its status is `current`. Otherwise one of: `current` (in production), `next` (being built, not yet in production), `deprecated` (being replaced, do not use in new work).
 
 - Status:
 - Replaced by / replaces:
 
 ## Source of truth
 
-- Figma library:
+- Library in your design tool (Figma, Penpot, Sketch...):
 - Code package / Storybook:
 - Docs:
 

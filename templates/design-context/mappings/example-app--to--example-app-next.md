@@ -1,6 +1,6 @@
 # example-app to example-app-next
 
-Mapping used when migrating screens from one design system to another. Name the file `<from>--to--<to>.md`.
+Only needed if you migrate between design systems; delete this folder otherwise. Mapping used when migrating screens from one design system to another. Name the file `<from>--to--<to>.md`.
 
 ## Components
 

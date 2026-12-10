@@ -6,10 +6,12 @@ A design context pack holds what a skill cannot know on its own: your product, y
 
 ## Files
 
+Every file is optional. Fill in only what your work needs: a freelancer with no design system may only need `product.md`; a team migrating between systems will use all three.
+
 | File | What goes in it |
 | --- | --- |
 | `product.md` | The product, its audience, voice and tone, platforms |
-| `design-systems/<system>.md` | One file per design system: where it lives, its status, its rules |
-| `mappings/<from>--to--<to>.md` | How components and tokens of one system map to another |
+| `design-systems/<system>.md` | One file per design system you use (none, one or several): where it lives, its status, its rules |
+| `mappings/<from>--to--<to>.md` | Only if you migrate between systems: how components and tokens map |
 
-Write facts and rules, not essays. Link to the source of truth (the Figma library, the docs site) instead of copying it: the agent reads components and tokens live from Figma when it has access.
+Write facts and rules, not essays. Link to the source of truth (the library in your design tool, the code package, the docs site) instead of copying it: when the agent has access to that tool, it reads components and tokens live.

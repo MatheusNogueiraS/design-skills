@@ -24,18 +24,19 @@ Rules the validator enforces:
 
 Rules for good writing, checked in review:
 
-- The `description` says **what** the skill does and **when** to use it, in the third person, with the words a designer would actually type ("audit", "accessibility", "Figma frame").
+- The `description` says **what** the skill does and **when** to use it, in the third person, with the words a designer would actually type ("audit", "accessibility", "design file", "screen").
 - The body has these sections, in this order: **When to use** (and when not to), **Inputs**, **Steps**, **Output**, **Done when**.
 - Write only what the agent does not already know. Cut general design advice; keep the method.
 - Put the most important instructions in the first 100 lines.
 - One excellent example beats several mediocre ones.
 - A skill that needs company knowledge reads the design context pack and says what to do when there is none.
+- Stay agnostic: accept the inputs designers actually have (a link to any design tool, a screenshot, a live URL, a written description). If a tool-specific integration makes a step better, name it in `compatibility` and keep a fallback.
 
 ## The process
 
 ### 1. Draft
 
-```bash
+```
 cp -r templates/skill skills/in-progress/<skill-name>
 ```
 
@@ -43,17 +44,17 @@ Rename `name` in the frontmatter to match the folder and write the skill. New sk
 
 ### 2. Test on your machine
 
-Install the skill from your local copy and use it on a real task:
+Install the skill from your local copy into the agent you use, and run it on a real task. If you can, try it in a second agent too:
 
-```bash
-npx skills add . --skill <skill-name> -a claude-code
+```
+npx skills add . --skill <skill-name>
 ```
 
 Write down what went wrong and fix the skill until the result is good enough to ship.
 
 ### 3. Validate
 
-```bash
+```
 npm install
 npm run validate
 ```
@@ -62,7 +63,7 @@ To also block your own private terms (employer name, internal domains, project c
 
 ### 4. Open a pull request
 
-```bash
+```
 git switch -c skill/<skill-name>
 git add skills/in-progress/<skill-name>
 git commit -m "Add <skill-name> (in progress)"
@@ -81,6 +82,13 @@ When the skill clears the bar in `SCOPE.md`:
 
 ### 6. Release
 
-After the merge, tag the version: `git tag v<x.y.z> && git push --tags`. Anyone who runs `npx skills update` gets the new version.
+After the merge, tag the version:
+
+```
+git tag v<x.y.z>
+git push --tags
+```
+
+ Anyone who runs `npx skills update` gets the new version.
 
 Versioning: a new skill or a new capability bumps the minor version; a fix bumps the patch; a change that breaks how people call a skill bumps the major.

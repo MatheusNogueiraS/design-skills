@@ -9,11 +9,12 @@ A skill belongs here when it clears all three:
 1. **It is a method, not content.** It teaches the agent how to do a design task. Anything specific to one company (its design systems, product names, internal links, people) belongs in a design context pack, not in a skill.
 2. **It was used on real work.** It has been run on at least one real task and the result was good enough to ship. Ideas that have not been tried yet go to `skills/in-progress/` or to a discussion.
 3. **It does not overlap.** If the behaviour can be composed from existing skills, it does not become a new skill: improve the existing one instead.
+4. **It works for any designer.** It does not assume one company, one design tool, one agent, one operating system or one team size. If a step is better with a specific tool (for example an MCP server for a design tool), the skill says so in `compatibility` and gives a fallback that works without it (a screenshot, an exported image, a description).
 
 ## Never in this repo
 
 - Names, domains or internal URLs of any employer or client
-- Links to private Figma files, libraries or documents
+- Links to private design files, libraries or documents (Figma, Penpot, Sketch or any other tool)
 - Screenshots or exports of real, unreleased product work
 - Credentials, tokens or keys of any kind
 

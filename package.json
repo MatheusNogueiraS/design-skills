@@ -14,7 +14,7 @@
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "check:discovery": "bash scripts/check-discovery.sh"
+    "check:discovery": "node scripts/check-discovery.mjs"
   },
   "devDependencies": {
     "yaml": "^2.9.1"

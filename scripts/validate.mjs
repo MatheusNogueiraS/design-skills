@@ -33,8 +33,14 @@ const SECRET_PATTERNS = [
   ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
   ["Private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
 ];
-// Links to Figma files are private by default. Community links are fine.
-const FIGMA_FILE_RE = /figma\.com\/(design|file|proto|board|slides|make)\/[A-Za-z0-9]{10,}/i;
+// Links to files in design tools are private by default. Public community
+// pages are fine. Add patterns here for other tools as people report them.
+const DESIGN_FILE_PATTERNS = [
+  ["Figma", /figma\.com\/(design|file|proto|board|slides|make)\/[A-Za-z0-9]{10,}/i],
+  ["Penpot", /penpot\.app\/#\/(workspace|view)/i],
+  ["Sketch", /sketch\.com\/s\/[A-Za-z0-9-]{8,}/i],
+  ["Framer", /framer\.com\/projects\//i],
+];
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -164,7 +170,9 @@ for (const file of walk(root)) {
   lines.forEach((line, i) => {
     const where = `${rel(file)}:${i + 1}`;
     for (const [label, re] of SECRET_PATTERNS) if (re.test(line)) fail(where, `looks like a ${label}; remove it`);
-    if (FIGMA_FILE_RE.test(line)) fail(where, "link to a Figma file; these are private by default. Use a figma.com/community link or move it to a design context pack");
+    for (const [tool, re] of DESIGN_FILE_PATTERNS) {
+      if (re.test(line)) fail(where, `link to a ${tool} file; these are private by default. Use a public community link or move it to a design context pack`);
+    }
     const lower = line.toLowerCase();
     for (const term of privateTerms) if (lower.includes(term.toLowerCase())) fail(where, `contains a private term from .private-terms ("${term}")`);
   });
@@ -177,7 +185,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(`✓ ${skillCount} skill(s) and the template are valid.`);
-console.log(`✓ No credentials or private Figma links found.`);
+console.log(`✓ No credentials or private design-file links found.`);
 console.log(privateTerms.length > 0
   ? `✓ None of your ${privateTerms.length} private term(s) found.`
   : "  (No .private-terms file: add one to also block your employer's name, domains and code names.)");
