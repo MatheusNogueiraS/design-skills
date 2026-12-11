@@ -13,3 +13,4 @@ Instructions for AI agents (and people) who edit this repo.
 - Keep every skill agnostic: no assumption about the company, design tool, agent, operating system or team size. A step that needs a specific tool names it in `compatibility` and offers a fallback.
 - Repo tooling must run the same on Windows, macOS and Linux: write scripts in Node.js, not shell.
 - Write in English. Skills answer in the user's language at run time.
+- Pull requests: branch from an up-to-date `main`, never from the branch of another open pull request. Fill every section of `.github/pull_request_template.md`, with the numbers from `git diff --shortstat origin/main...HEAD`. Never merge: give the person the link and ask them to merge.
