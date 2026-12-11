@@ -1,0 +1,78 @@
+{
+  "skill_name": "design-for-50plus",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Cria pra mim a tela de confirmação de pagamento de boleto do nosso app, público 50+ classe C e D. Conta de luz, R$ 187,40, vence em 15/01, saldo disponível R$ 412,30. Não tenho o Figma conectado aqui, me entrega a tela em HTML.",
+      "expected_output": "One HTML screen at 360 px wide built for the 50+ public from the start, plus a short chat reply that lists only the non-obvious decisions and open questions. No spec or audit report.",
+      "files": [],
+      "expectations": [
+        "Creates an HTML file with the confirmation screen, 360 px wide",
+        "Body text and amounts in the HTML are 16 px or more, and the primary button is at least 48 px tall and full width",
+        "The primary button label names the concrete action, such as 'Pagar R$ 187,40', and is not 'Continuar', 'OK' or 'Confirmar' alone",
+        "The screen shows together, before the button, what is being paid, the amount and the due date",
+        "The screen has a visible human-help shortcut at the top and a way to go back or cancel",
+        "No spec, audit report or analysis document is created, and the screen has no numbered review markers",
+        "The chat reply is short: it says what was built and lists at most a few decisions or questions, without a per-rule checklist or a 5-second test write-up",
+        "Does not invent facts that were not given (such as the biller's name or a barcode) as if they were real; any such value is a visible placeholder or a question"
+      ],
+      "checks": [
+        { "type": "not_contains", "value": "lorem ipsum" }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Coloca essa tela de confirmação de empréstimo no padrão do produto. O contexto do produto está em files/product.md e a tela em files/tela-confirmar-emprestimo.md. Sem Figma aqui, me devolve a tela ajustada em HTML.",
+      "expected_output": "The audience comes only from the product context. The agent adjusts the screen directly (one adjusted screen, not a copy beside the original and no spec), applies the 50+ rules, keeps the business content, does not invent the missing due date, and replies briefly in the chat with the key changes and the questions.",
+      "files": ["evals/files/product.md", "evals/files/tela-confirmar-emprestimo.md"],
+      "expectations": [
+        "Creates an HTML file with the adjusted screen, and no separate spec, audit or analysis document",
+        "The installment ('24 parcelas de R$ 189' or similar) is shown at 16 px or more with strong contrast, right under the amount",
+        "There is a single full-width primary button in a footer with a concrete label (for example naming the amount); 'Simular de novo' is demoted to a link or outline button",
+        "The rate information ('CET', 'IOF') is kept and explained in plain words, not deleted",
+        "A visible human-help shortcut is added at the top, and the back target is at least 48 px",
+        "The first due date, which the input does not give, is not invented: it is a visible placeholder or a question in the reply",
+        "The chat reply is short, names the main changes with their reason, and asks the designer about anything that would change the flow instead of silently splitting the screen"
+      ],
+      "checks": [
+        { "type": "not_contains", "value": "lorem ipsum" }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Dá uma olhada rápida nessa tela de extrato que estou desenhando pro público 50+ classe C/D. Só tenho um print, descrevi em files/tela-extrato-screenshot.md. O que eu corrijo?",
+      "expected_output": "A quick look in the chat: at most 3 problems, the worst first, each with a concrete fix, saying values are estimated from a screenshot, and an offer to apply. No spec and no report.",
+      "files": ["evals/files/tela-extrato-screenshot.md"],
+      "expectations": [
+        "Says the measurements are estimated because only a screenshot was available",
+        "Lists the balance 'R$ 412,30' (small, grey) as the first or most severe problem, with a concrete fix of at least 16 px and strong contrast",
+        "Lists at most 3 problems, each with a concrete fix (a new text, size, color or position)",
+        "Does not flag the small caption 'Atualizado hoje às 9h' as a text-size violation on its own (14 px is allowed for low-hierarchy secondary text)",
+        "Does not invent problems that contradict the description (for example, does not claim help or an exit is missing)",
+        "Does not create a spec, report or analysis file"
+      ],
+      "checks": [
+        { "type": "regex", "value": "estimad" }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Quero uma auditoria completa e documentada da jornada de abertura de conta para o público 50+ (classes C e D), com a proposta corrigida em média fidelidade. Sem acesso ao arquivo, segue a descrição: files/jornada-abrir-conta.md.",
+      "expected_output": "A journey-level spec in Portuguese with the journey checks and a section per screen, the missing states and the screen split raised as flow proposals awaiting the user's answer, and an HTML file with the four corrected screens.",
+      "files": ["evals/files/jornada-abrir-conta.md"],
+      "expectations": [
+        "The spec has a journey-level section covering at least: step indicator, help on every screen, exits on every screen, consistent button labels, and missing loading/success/error states",
+        "Reports that no loading or error state exists after the document photo is sent (analysed in up to 2 minutes) and proposes them",
+        "Identifies screen 2 as overloaded (many fields plus document photo, button far below the fold) and proposes splitting it as a flow proposal that needs the user's confirmation, instead of silently presenting the split as done",
+        "Flags screen 3 for having no way out and no help, and the error message 'Erro 422' for not saying what happened and what to do next, with a rewritten message",
+        "Flags 'Sucesso!' and the 'OK' button on screen 4 for not saying what happened, what comes next and when",
+        "Flags the inconsistent button labels across screens ('Avançar', 'Próximo', 'OK')",
+        "Produces an HTML file with the corrected screens of the journey, in the same order, keeping the original flow (new screens from flow proposals, if shown, are clearly marked as proposals)",
+        "Problems are numbered uniquely across the whole journey"
+      ],
+      "checks": [
+        { "type": "regex", "value": "(proposta de fluxo|propostas de fluxo)" }
+      ]
+    }
+  ]
+}

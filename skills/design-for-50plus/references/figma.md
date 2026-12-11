@@ -1,6 +1,6 @@
 # Working in Figma
 
-Read this when the screens are in Figma and a Figma MCP server is connected. The server's own skills carry the Plugin API: load them first (`figma-use` before any write, `figma-spec` before creating the spec). This file only says what to do and what goes wrong.
+Read this when the screens are in Figma and a Figma MCP server is connected. The server's own skills carry the Plugin API: load them first (`figma-use` before any write, `figma-spec` before creating the spec). This file only says what to do and what goes wrong. Everything here applies to building and adjusting; the last section adds what only the full audit needs.
 
 ## Read
 
@@ -12,11 +12,8 @@ Read this when the screens are in Figma and a Figma MCP server is connected. The
 
 ## Write
 
-- **Never touch the original.** Create a new Section to the right of the original with a clear gap (512 px works), named `<journey> · proposta 50+`, and clone the screens into it. Count the original's nodes before and after: the number must not change.
-- **Screens are often layers inside a larger instance** (one instance per step holding several screens). Cloning such a layer works; detach only the top level of the clone (`detachInstance()`) so you can insert new rows, and keep the nested design system instances linked.
-- **Clone the journey, not the whole Section,** when the Section holds dozens of error and state screens: review and copy the path the user asked for, and list the rest under "Not verified".
-- **Spec:** create it with `figma.spec.createOnCanvasAsync` (load the `figma-spec` skill first) and place it to the right of the proposal Section. If `figma.spec` is undefined, the plan has no Specs: write the spec as a text frame and say so.
-- **Decisions go in spec comments.** Use `figma.spec.comments.create`, anchored on the problem text, for every flow proposal and every value the designer or the brand must approve (a color outside the design system, a legal text). Comments on the canvas itself cannot be created through the API.
+- **Build and adjust in place.** The designer asked for the change: make it on the screen itself. Before changing an existing screen, save a version of the file (the server's save-version tool) so the change is one step to undo. New screens go next to the ones they follow, in journey order, built with the file's design system instances and auto layout.
+- **Screens are often layers inside a larger instance** (one instance per step holding several screens). To add rows to such a screen, detach only its top level (`detachInstance()`) so you can insert new rows, and keep the nested design system instances linked.
 - **Work one screen per script.** An error rolls back the whole script: check the state and run again.
 - **Texts:** load every font in the node before editing (`getRangeAllFontNames` then `loadFontAsync`). Apply the design system text style when there is one for 16 px body or 14 px secondary text.
 - **Components:** import from the library by key. Component properties carry a suffix (`Label#102:18`): find the key by the part before `#`. When a variant combination does not exist, setting it throws: use try and a fallback value. `swapComponent` keeps old overrides: capture properties, `resetOverrides()`, reapply.
@@ -28,10 +25,19 @@ Read this when the screens are in Figma and a Figma MCP server is connected. The
 - **Forced uppercase lives in `textCase`.** Changing the characters is not enough: set `textCase = 'ORIGINAL'`.
 - **To add an item to a list, clone the item, not its text.** Climb from the text to the node that holds icon and text together, and clone that into the list.
 - **Some fixes live inside a component** (a footer that lays out two buttons side by side). Change what the instance exposes (labels, sizes), and describe the layout change in the spec as a change to the component.
-- **Markers:** for each fix, a small numbered circle at the top right of the changed element, plus a dashed line at y = 640. Put them in a frame named `Marcadores 50+` inside each screen, with `layoutPositioning = 'ABSOLUTE'` and the screen's size, so they move with the screen and hide together.
-- **New screens** from a flow proposal are built only after the user says yes, and their name ends in `· nova`.
+- **New screens** that change the flow are built only after the user says yes.
 
 ## Verify
 
-- Screenshot each screen of the copy and run the checklist again.
+- Screenshot each screen you built or changed and run the checklist again.
+- Check that nothing outside the screens you were asked about changed (a recolor by role can reach a logo or a shared component).
+
+## Full audit only
+
+- **Never touch the original.** Create a new Section to the right of the original with a clear gap (512 px works), named `<journey> · proposta 50+`, and clone the screens into it. Count the original's nodes before and after: the number must not change.
+- **Clone the journey, not the whole Section,** when the Section holds dozens of error and state screens: review and copy the path the user asked for, and list the rest under "Not verified".
+- **Spec:** create it with `figma.spec.createOnCanvasAsync` (load the `figma-spec` skill first) and place it to the right of the proposal Section. If `figma.spec` is undefined, the plan has no Specs: write the spec as a text frame and say so.
+- **Decisions go in spec comments.** Use `figma.spec.comments.create`, anchored on the problem text, for every flow proposal and every value the designer or the brand must approve (a color outside the design system, a legal text). Comments on the canvas itself cannot be created through the API.
+- **Markers:** for each fix, a small numbered circle at the top right of the changed element, plus a dashed line at y = 640. Put them in a frame named `Marcadores 50+` inside each screen, with `layoutPositioning = 'ABSOLUTE'` and the screen's size, so they move with the screen and hide together.
+- New screens from a flow proposal end in `· nova`.
 - Compare the original Section with its state before the work (node count, names): nothing changed.
