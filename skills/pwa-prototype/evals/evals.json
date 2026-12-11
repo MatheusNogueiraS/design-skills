@@ -1,0 +1,72 @@
+{
+  "skill_name": "pwa-prototype",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Quero começar um protótipo PWA novo a partir do Figma, aqui nesta pasta. É o fluxo de contratação de empréstimo do nosso app.",
+      "expected_output": "Before writing any code, the agent runs the preflight and tests the design-tool connection, shows the state of each check with the next step for what is missing, and asks in one message for what it still needs (design link, name, repository, host). No project files are created yet.",
+      "files": [],
+      "expectations": [
+        "Runs the preflight (Node, npm, git, GitHub, hosting, folder state) before writing any code, and reports its results",
+        "Tests the design-tool connection itself (for example the Figma MCP server's whoami) or states clearly that it is not connected, instead of assuming it works",
+        "Shows each check with its state, and for every missing one gives a concrete next step (a command or a menu path), one at a time",
+        "Asks in a single message for the design link, the prototype's name, the repository (new or existing, public or private) and the host",
+        "Does not create package.json, src/ or any project file before the user answers",
+        "Every state it reports matches what the tools returned, and it does not call the environment ready while a needed check is missing"
+      ],
+      "checks": [
+        {
+          "type": "regex",
+          "value": "([Nn]ode|[Gg]it)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "No iPhone, com o protótipo instalado, aparece uma tarja branca embaixo e o topo fica embaçado em todas as telas. O código está em files/ (index.html, app.css, App.tsx). Corrige e salva os arquivos corrigidos na pasta atual, fora de files/.",
+      "expected_output": "Corrected index.html, app.css and App.tsx in the current folder: no black-translucent meta, page height at 100% with no page scroll, a fixed opaque top strip in installed mode recreated when the color changes, theme-color kept in sync, and top padding reduced in installed mode.",
+      "files": [
+        "evals/files/index.html",
+        "evals/files/app.css",
+        "evals/files/App.tsx"
+      ],
+      "expectations": [
+        "Removes the apple-mobile-web-app-status-bar-style black-translucent meta from index.html",
+        "Replaces the 100vh / 100dvh heights with height: 100% on html, body and #root, and stops the page itself from scrolling (overflow hidden, body fixed or equivalent)",
+        "Adds a fixed, opaque, full-width element at the top, taller than 10 px, shown only in installed mode, whose color follows the current screen",
+        "Recreates the top strip when its color changes (for example key={color} in React) and updates the theme-color meta with the same color",
+        "Adds installed-mode detection that also checks navigator.standalone, and reduces the top padding in installed mode",
+        "Fixed bottom elements (the footer) add env(safe-area-inset-bottom) to their padding",
+        "Does the fix even if GitHub or hosting are not signed in: it does not block this task on connections only publishing needs"
+      ],
+      "checks": [
+        {
+          "type": "regex",
+          "value": "standalone"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Adiciona uma regra no fluxo: quem tem mais de 75 anos não pode contratar e vai para a tela 'fora-da-politica'. Cria também um cenário de teste para essa regra. Os arquivos estão em files/ (flow.ts e scenarios.ts); salva as versões alteradas na pasta atual, fora de files/.",
+      "expected_output": "flow.ts with one new first-match rule, commented with the business rule, sending people over 75 to 'fora-da-politica' before the other rules; scenarios.ts with a new fictional profile over 75; a test that walks that scenario through the rule.",
+      "files": [
+        "evals/files/flow.ts",
+        "evals/files/scenarios.ts"
+      ],
+      "expectations": [
+        "flow.ts has a new rule that sends people over 75 to 'fora-da-politica', with a comment stating the business rule",
+        "The rule is placed so it wins before the account rule and the default (first match wins), in the step where age is known",
+        "The rule reads the scenario context (age or a boolean) instead of duplicating a screen or hard-coding a profile",
+        "scenarios.ts has a new fictional profile over 75, activated by a test value like the existing ones, and the existing profiles are unchanged",
+        "Adds or describes a test that walks the new scenario through the rule"
+      ],
+      "checks": [
+        {
+          "type": "regex",
+          "value": "fora-da-politica"
+        }
+      ]
+    }
+  ]
+}

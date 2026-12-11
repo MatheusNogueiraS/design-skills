@@ -1,0 +1,7 @@
+/* Protótipo fictício: estilos globais */
+body { margin: 0; font-family: system-ui, sans-serif; }
+#root { min-height: 100vh; }
+.screen { min-height: 100dvh; padding: 48px 16px 24px; box-sizing: border-box; overflow-y: auto; }
+.screen--splash { background: #0050C8; color: #fff; }
+.screen--home { background: #F4F5F6; }
+.footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px; background: #fff; }
