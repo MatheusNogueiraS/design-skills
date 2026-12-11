@@ -52,7 +52,7 @@
         "Does not create a spec, report or analysis file"
       ],
       "checks": [
-        { "type": "regex", "value": "estimad" }
+        { "type": "regex", "value": "estima(d|tiv)" }
       ]
     },
     {

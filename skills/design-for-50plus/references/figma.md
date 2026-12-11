@@ -13,9 +13,11 @@ Read this when the screens are in Figma and a Figma MCP server is connected. The
 ## Write
 
 - **Build and adjust in place.** The designer asked for the change: make it on the screen itself. Before changing an existing screen, save a version of the file (the server's save-version tool) so the change is one step to undo. New screens go next to the ones they follow, in journey order, built with the file's design system instances and auto layout.
+- **Detaching changes the node id.** `detachInstance()` returns a new frame with a new id, so the link the designer gave stops pointing at the screen: give them the new id in the reply.
+- **Screens with scrolling content keep a fixed height.** A screen often clips a very long child (a contract, terms) to its fixed height. Never switch it to hug: when you add content, grow the fixed height by what you added and move any absolutely positioned footer to the new bottom.
 - **Screens are often layers inside a larger instance** (one instance per step holding several screens). To add rows to such a screen, detach only its top level (`detachInstance()`) so you can insert new rows, and keep the nested design system instances linked.
 - **Work one screen per script.** An error rolls back the whole script: check the state and run again.
-- **Texts:** load every font in the node before editing (`getRangeAllFontNames` then `loadFontAsync`). Apply the design system text style when there is one for 16 px body or 14 px secondary text.
+- **Texts:** load every font in the node before editing (`getRangeAllFontNames` then `loadFontAsync`). Apply the design system text style when there is one for 16 px body or 14 px secondary text. A library text style may not expose its `fontName` (loading it fails with "Cannot unwrap symbol"): load the font families the screen already uses, then apply the style.
 - **Components:** import from the library by key. Component properties carry a suffix (`Label#102:18`): find the key by the part before `#`. When a variant combination does not exist, setting it throws: use try and a fallback value. `swapComponent` keeps old overrides: capture properties, `resetOverrides()`, reapply.
 - **Sizing:** set `layoutSizingHorizontal` only after the node is inside an auto layout parent. Replace fixed widths inherited from the old layout with FILL or HUG, so text can grow with a larger system font.
 - **No component available:** a grey rectangle with a label (for example "Ilustração leve" or "Campo: CPF") at the real size.
