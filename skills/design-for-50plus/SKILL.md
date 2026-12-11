@@ -54,8 +54,8 @@ Do not ask for anything before starting. Assume what is missing, build, and list
 
 ### Quick look
 
-1. Read the screen (measure in a design tool, estimate from an image and say so).
-2. Reply with at most 3 problems, the worst first, each in one line: what, why (rule id), the concrete fix (new text, size, color or position).
+1. Read the screen. Measure in a design tool; from an image, say in the reply that the values are estimated.
+2. Reply with at most 3 problems, the worst first, each in one line: what, why (rule id), the concrete fix (new text, size, color or position). Nothing after the third: no "minor" extras.
 3. Offer to apply them. Apply only when the designer says yes, in place.
 
 ## Output
