@@ -38,7 +38,9 @@ try {
   output = `${error.stdout ?? ""}${error.stderr ?? ""}`;
 }
 
-const found = Number(output.match(/Found (\d+) skill/)?.[1] ?? 0);
+// The CLI colors the count ("Found \x1b[32m2\x1b[39m skills"): strip ANSI codes before reading it.
+const plain = output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
+const found = Number(plain.match(/Found (\d+) skill/)?.[1] ?? 0);
 if (found !== expected) {
   console.error(output);
   console.error(`FAIL: skills/ has ${expected} SKILL.md file(s) but the skills CLI found ${found}.`);
