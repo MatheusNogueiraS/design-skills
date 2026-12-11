@@ -60,11 +60,11 @@ Do not ask for anything before starting. Assume what is missing, build, and list
 
 ## Output
 
-The work itself, in the design (or in `<screen>.html` without a design tool, one 360 × 640 frame per screen), plus a short reply in the user's language:
+The work itself, in the design. Without a design tool, write `<screen>.html` in the working folder (never inside the folder of the input files), one 360 × 640 frame per screen. Then a short reply in the user's language, under 15 lines:
 
 1. One line: what was built or changed, and where.
-2. The decisions the designer might not expect, at most 5 bullets, each with its rule id. Skip what simply follows the brief.
-3. **Para decidir:** each question waiting on the designer (flow changes, placeholders, a rule they asked to break), with your recommendation.
+2. Only the decisions the designer might not expect, at most 3 bullets, each with its reason in plain words. Skip what simply follows a rule (16 px, 48 px, contrast): the designer trusts those. No rule ids, no checklist.
+3. **Para decidir:** at most 3 questions waiting on the designer (flow changes, placeholders, a rule they asked to break), each with your recommendation.
 4. **Não verificado:** what you could not check, in one line (for example the largest system font, exact contrast from a screenshot).
 
 No spec, no report file, no numbered markers, no copy beside the original: those belong to the full audit.
@@ -74,10 +74,9 @@ Example reply, after adjusting a loan confirmation screen:
 ```
 Ajustei a tela "Confirmar empréstimo" no arquivo.
 
-- Parcela em 16 px e preto, logo abaixo do valor: "24 parcelas de R$ 189" (R1.1, R1.5)
-- Um só botão principal no rodapé fixo, "Pegar R$ 3.000"; "Simular de novo" virou link (R2.4, R1.7)
-- "CET" e "IOF" explicados numa linha, taxas completas em "Ver detalhes" (R1.4)
-- "Falar com uma pessoa" no topo (R5.1)
+- Parcela, total e 1º vencimento juntos logo abaixo do valor: quem decide precisa ver o custo inteiro
+- "Simular de novo" virou link: dois botões iguais confundem qual é o caminho
+- "CET" e "IOF" explicados numa linha, taxas completas em "Ver detalhes"
 
 Para decidir
 - O bloco "Vantagens" ainda empurra o botão para baixo da dobra. Recomendo levá-lo para a tela de simulação. Faço?
@@ -91,4 +90,4 @@ Não verificado: fonte do sistema no máximo.
 - [ ] Every screen built or changed passes the checklist in [references/rules.md](references/rules.md#checklist-for-each-screen), or each remaining "no" is in the reply
 - [ ] The work is in the design itself (or the HTML file), not beside it, and no spec or report was written
 - [ ] No flow change was made without the designer's answer, and no fact was invented
-- [ ] The reply is short: what changed, the unexpected decisions with rule ids, the questions, what was not verified
+- [ ] The reply is short: what changed, at most 3 unexpected decisions in plain words, the questions, what was not verified
