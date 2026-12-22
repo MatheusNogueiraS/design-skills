@@ -1,0 +1,58 @@
+{
+  "skill_name": "organize-flow",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Organiza esse fluxo de recarga pra mim, tá uma bagunça. Não tenho o Figma conectado aqui, então me diz onde cada coisa tem que ficar e como cada linha tem que ficar. O export está em files/fluxo-recarga.md.",
+      "expected_output": "A column/row grid with x, y for every element: the main journey A-B-C-D-F-G-I in the top row (G stays there even though it is the 'Não' of F, because its line is blue), the errors below, connectors recolored by role in hex, and a short report: the connector stuck inside screen I and the unconnected 'Ajuda recarga'. No connection added or removed.",
+      "files": ["evals/files/fluxo-recarga.md"],
+      "expectations": [
+        "Returns a table or list that gives every element (A to J) a position (column/row or x, y)",
+        "Início recarga → Digitar número → Número válido? → Escolher valor → Saldo insuficiente? → Confirmar recarga → Recarga feita are on one row, in that order, with no empty column",
+        "'Confirmar recarga' stays on the main row even though it is the 'Não' answer, and 'Erro: saldo insuficiente' goes below it, in the same column",
+        "'Erro: número inválido' is placed in the column right after 'Número válido?', below 'Escolher valor', not under the decision itself",
+        "Gives the main-journey connectors the color #4394FF and the 'Não' of 'Número válido?' the color #CE2F23",
+        "Turns the return E → B into a dashed grey line (#C8CBD0) and does not add, delete or reroute any connection (moving connector 9's end from the button to the whole screen is allowed)",
+        "Reports that connector 9 is attached to an element inside 'Recarga feita' and should arrive at the whole screen",
+        "Reports 'Ajuda recarga' as an element with no connection, and does not invent a connection for it"
+      ],
+      "checks": [
+        { "type": "regex", "value": "#?4394FF|#?4394ff" },
+        { "type": "regex", "value": "#?CE2F23|#?ce2f23" }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Coloca esse fluxo de cadastro em formato de jornada. Tá descrito em files/fluxo-cadastro.md. Me devolve a grade com as posições.",
+      "expected_output": "A grid where the sign-up journey runs in one row ('Não' of 'Já tem conta?' stays on it, blue line), 'Criar senha' sits after 'Informar dados pessoais' (convergence after the farthest predecessor), the 'Ir para: Login' link sits below as a secondary destination, and the 'Cadastro rápido' shortcut stays a secondary connector.",
+      "files": ["evals/files/fluxo-cadastro.md"],
+      "expectations": [
+        "Boas-vindas, Informar CPF, Já tem conta?, Informar dados pessoais, Criar senha and Conta criada are on one row, in that order",
+        "'Criar senha' is placed after 'Informar dados pessoais', not right after 'Informar CPF', even though the shortcut reaches it from 'Informar CPF'",
+        "The 'Ir para: Login' link is not on the main row: it sits below, as a secondary destination",
+        "The 'Cadastro rápido' shortcut is kept as a connection and is not removed or turned into the main path",
+        "Uses the two groups 'Identificar pessoa' and 'Criar conta' as group titles, each covering its own elements",
+        "Does not add any screen or connection that is not in the description"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Organiza o fluxo do Pix (files/fluxo-pix.md) no padrão de jornada. Quero os x e y de cada tela e como devem ficar a Section, os títulos e as linhas.",
+      "expected_output": "The four screens in one row at y 890, x 256, 744, 1232 and 1720, inside a Section at 0, 0 with fill #212429, a white 10% inside border and radius 32, a section title in Poppins Bold 96/128 white at 256, 256, a group title in Poppins Medium 60 with an 8 px white bar, and blue #4394FF connectors, 4 px. No question about team rules or tokens.",
+      "files": ["evals/files/fluxo-pix.md"],
+      "expectations": [
+        "All four screens are on one row at y 890, at x 256, 744, 1232 and 1720, in the order Escolher contato, Digitar valor, Revisar Pix, Pix enviado",
+        "The Section is described with fill #212429, a white border at 10% opacity, 1 px, inside, and corner radius 32",
+        "The section title is 'Enviar Pix' in Poppins Bold 96 with line height 128, white, at x 256, y 256",
+        "A group title is described in Poppins Medium 60, white, with an 8 px white bar under it, covering the four screens (1824 px wide)",
+        "The connectors are #4394FF, solid, 4 px, with an arrow at the end",
+        "Does not ask for, or say it needs, team rules, a spec, tokens or a design context"
+      ],
+      "checks": [
+        { "type": "contains", "value": "1232" },
+        { "type": "contains", "value": "1720" },
+        { "type": "regex", "value": "212429" }
+      ]
+    }
+  ]
+}
