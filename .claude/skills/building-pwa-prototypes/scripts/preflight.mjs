@@ -13,9 +13,11 @@ import { join, resolve } from "node:path";
 const dir = resolve(process.argv[2] ?? ".");
 // Only git needs to run inside the folder; other CLIs run from home, so a background
 // process they leave behind (an update check) never holds the folder.
+// Enough for a slow `npm --version` or `gh auth status` on a cold machine; a hung CLI must not hang the check.
+const CLI_TIMEOUT_MS = 20_000;
 const run = (cmd, cwd = cmd.startsWith("git ") ? dir : homedir()) => {
   // shell: true so .cmd shims (npm, vercel) resolve on Windows; commands are fixed strings
-  const r = spawnSync(cmd, { cwd, shell: true, encoding: "utf8", timeout: 20000 });
+  const r = spawnSync(cmd, { cwd, shell: true, encoding: "utf8", timeout: CLI_TIMEOUT_MS });
   return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split(/\r?\n/)[0] ?? "" };
 };
 const has = (bin) => run(`${bin} --version`).ok;

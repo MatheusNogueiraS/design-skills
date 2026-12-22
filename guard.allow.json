@@ -1,4 +1,11 @@
 {
   "$comment": "Exceptions to the guard. Each entry needs the rule, the file (a trailing * matches a folder), optionally the exact text, and a reason. Entries are reviewed in the pull request like code.",
-  "allow": []
+  "allow": [
+    {
+      "rule": "private-link",
+      "path": ".claude/skills/organizing-flows/SKILL.md",
+      "match": "figma.com/design/ultbEeKkge1dts1Pxxr6xH/Genesis-UI-Kit",
+      "reason": "The team UI kit (not a journey file) holds the annotation component organizing-flows places in every flow. The maintainer decided on 2026-12-22 that this kit, and only this kit for now, may be linked in a skill. See AGENTS.md."
+    }
+  ]
 }

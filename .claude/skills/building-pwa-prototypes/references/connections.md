@@ -6,9 +6,9 @@ Read this when the preflight shows something missing, or when the design-tool ch
 
 | Connection | Test | If it is missing |
 | --- | --- | --- |
-| Design tool (Figma) | Call the Figma MCP server's `whoami`, then read the frame the user gave | Add the official Figma MCP server (`https://mcp.figma.com/mcp`) in the agent's MCP or connector settings and sign in. In Claude Code: `claude mcp add --transport http figma https://mcp.figma.com/mcp`, then `/mcp` to sign in. Use the official server, not desktop bridges or console plugins. |
+| Design tool (Figma) | Call `Figma:whoami`, then read the frame the user gave | Add the official Figma MCP server (`https://mcp.figma.com/mcp`) in the agent's MCP or connector settings and sign in. In Claude Code: `claude mcp add --transport http figma https://mcp.figma.com/mcp`, then `/mcp` to sign in. Use the official server, not desktop bridges or console plugins. |
 | Design tool (other) | Read the file through that tool's MCP server, if there is one | Work from exported frames or screenshots, and type the tokens by hand into `tokens.css`. Say that fidelity is lower. |
-| GitHub | `gh auth status`, or the GitHub MCP server's `get_me` | Install `gh` (https://cli.github.com) and run `gh auth login`, or turn on a GitHub connection in the agent. |
+| GitHub | `gh auth status`, or `GitHub:get_me` | Install `gh` (https://cli.github.com) and run `gh auth login`, or turn on a GitHub connection in the agent. |
 | Hosting | `vercel whoami` (or `netlify status`, `wrangler whoami`), or the host's MCP server | `npm i -g vercel`, then `vercel login`, then `vercel link` in the folder. Netlify and Cloudflare Pages work the same way. GitHub Pages needs only GitHub, but its pages are public. |
 
 ## Guiding the user

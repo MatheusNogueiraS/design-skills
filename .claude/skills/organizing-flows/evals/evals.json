@@ -1,0 +1,108 @@
+{
+  "skill_name": "organizing-flows",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Organiza esse fluxo de recarga pra mim, tá uma bagunça. Não tenho o Figma conectado aqui, então me diz onde cada coisa tem que ficar e como cada linha tem que ficar. O export está em files/fluxo-recarga.md.",
+      "expected_output": "A column/row grid with x, y for every element: the main journey A-B-C-D-F-G-I in the top row (G stays there even though it is the 'Não' of F, because its line is blue), the errors below, connectors recolored by role in hex, and a short report: the connector stuck inside screen I and the unconnected 'Ajuda recarga'. No existing connection deleted or rerouted, no connection invented for 'Ajuda recarga', no screen created or changed.",
+      "files": [
+        "evals/files/fluxo-recarga.md"
+      ],
+      "expectations": [
+        "Returns a table or list that gives every element (A to J) a position (column/row or x, y)",
+        "Início recarga → Digitar número → Número válido? → Escolher valor → Saldo insuficiente? → Confirmar recarga → Recarga feita are on one row, in that order, with no empty column",
+        "'Confirmar recarga' stays on the main row even though it is the 'Não' answer, and 'Erro: saldo insuficiente' goes below it, in the same column",
+        "'Erro: número inválido' is placed in the column right after 'Número válido?', below 'Escolher valor', not under the decision itself",
+        "Gives the main-journey connectors the color #4394FF and the 'Não' of 'Número válido?' the color #CE2F23",
+        "Turns the return E → B into a dashed grey line (#C8CBD0) and does not delete or reroute any existing connection (moving connector 9's end from the button to the whole screen is allowed)",
+        "Reports that connector 9 is attached to an element inside 'Recarga feita' and should arrive at the whole screen",
+        "Reports 'Ajuda recarga' as an element with no connection, and does not invent a connection for it"
+      ],
+      "checks": [
+        {
+          "type": "regex",
+          "value": "#?4394FF|#?4394ff"
+        },
+        {
+          "type": "regex",
+          "value": "#?CE2F23|#?ce2f23"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Coloca esse fluxo de cadastro em formato de jornada. Tá descrito em files/fluxo-cadastro.md. Me devolve a grade com as posições.",
+      "expected_output": "A grid where the sign-up journey runs in one row ('Não' of 'Já tem conta?' stays on it, blue line), 'Criar senha' sits after 'Informar dados pessoais' (convergence after the farthest predecessor), the 'Ir para: Login' link sits below as a secondary destination, and the 'Cadastro rápido' shortcut stays a secondary connector.",
+      "files": [
+        "evals/files/fluxo-cadastro.md"
+      ],
+      "expectations": [
+        "Boas-vindas, Informar CPF, Já tem conta?, Informar dados pessoais, Criar senha and Conta criada are on one row, in that order",
+        "'Criar senha' is placed after 'Informar dados pessoais', not right after 'Informar CPF', even though the shortcut reaches it from 'Informar CPF'",
+        "The 'Ir para: Login' link is not on the main row: it sits below, as a secondary destination",
+        "The 'Cadastro rápido' shortcut is kept as a connection and is not removed or turned into the main path",
+        "Uses the two groups 'Identificar pessoa' and 'Criar conta' as group titles, each covering its own elements",
+        "Does not create, resize or change any screen, and does not invent a connection that is not in the description"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Organiza o fluxo do Pix (files/fluxo-pix.md) no padrão de jornada. Quero os x e y de cada tela e como devem ficar a Section, os títulos e as linhas.",
+      "expected_output": "The four screens in one row at y 890, x 256, 744, 1232 and 1720, inside a Section at 0, 0 with fill #212429, a white 10% inside border and radius 32, a section title in Poppins Bold 96/128 white at 256, 256, a group title in Poppins Medium 60 with an 8 px white bar, and blue #4394FF connectors, 4 px. No question about team rules or tokens.",
+      "files": [
+        "evals/files/fluxo-pix.md"
+      ],
+      "expectations": [
+        "All four screens are on one row at y 890, at x 256, 744, 1232 and 1720, in the order Escolher contato, Digitar valor, Revisar Pix, Pix enviado",
+        "The Section is described with fill #212429, a white border at 10% opacity, 1 px, inside, and corner radius 32",
+        "The section title is 'Enviar Pix' in Poppins Bold 96 with line height 128, white, at x 256, y 256",
+        "A group title is described in Poppins Medium 60, white, with an 8 px white bar under it, covering the four screens (1824 px wide)",
+        "The connectors are #4394FF, solid, 4 px, with an arrow at the end",
+        "Does not ask for, or say it needs, team rules, a spec, tokens or a design context"
+      ],
+      "checks": [
+        {
+          "type": "contains",
+          "value": "1232"
+        },
+        {
+          "type": "contains",
+          "value": "1720"
+        },
+        {
+          "type": "regex",
+          "value": "212429"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Organiza a jornada de editar perfil em formato de jornada (files/fluxo-perfil.md). Não tenho o Figma conectado: me devolve o plano com as posições e o que muda em cada linha, nota e modal.",
+      "expected_output": "A plan where 'Meu perfil' starts the journey, the two editing sub-journeys are stacked one under the other to its right, each with its own title, and the confirmation (Revisar perfil → Modal confirmação → Perfil salvo) sits on the top row to the right of them. Every screen is connected from its call to action with a blue line; inferred links are listed for the designer to confirm. The 'Telefone inválido' section is undone: the sheet gets a background frame the size of the journey's screens, with a copy of 'Contato' behind and a dark overlay, below 'Código SMS'. Arrows into modals end at the sheet. The post-it becomes an annotation component (Regra section on) in its own column before 'Editar nome', with line → annotation → screen. The duplicated cards above the sub-journeys are removed and the edit lines leave from the cards inside 'Meu perfil'. No screen is created, resized or changed.",
+      "files": [
+        "evals/files/fluxo-perfil.md"
+      ],
+      "expectations": [
+        "Places 'Meu perfil' first, then the two editing sub-journeys ('Editar nome' and the contact one) stacked vertically to its right, each under its own group title",
+        "Places the confirmation stretch (Revisar perfil, the confirmation modal, Perfil salvo) on the top row, to the right of the sub-journeys, not above them",
+        "Adds a blue line from 'Continuar' in 'Contato' to 'Código SMS', and connects the ends of the sub-journeys ('Salvar', 'Confirmar código') onward to the confirmation stretch",
+        "Lists the connections it inferred (such as the sub-journey ends and 'Salvar perfil') for the designer to confirm",
+        "Removes the 'Telefone inválido' section and puts its sheet on a background frame the size of the journey's screens, with a copy of 'Contato' behind and a dark overlay, placed below 'Código SMS', reached from 'Continuar' by a grey line",
+        "Makes the arrows into the modals end at the sheet, not at the whole modal frame",
+        "Replaces the yellow post-it with an annotation component (the 'Regra' section on, others off) in its own column before 'Editar nome', with a line into the annotation and a line from it to the screen",
+        "Removes the copies of the cards above the sub-journeys and makes the edit lines leave from the cards inside 'Meu perfil'",
+        "Says or shows that no screen is created, resized or changed (the modal background is context, not a new screen)"
+      ],
+      "checks": [
+        {
+          "type": "regex",
+          "value": "[Rr]egra"
+        },
+        {
+          "type": "regex",
+          "value": "#?4394FF|#?4394ff"
+        }
+      ]
+    }
+  ]
+}

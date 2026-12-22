@@ -1,4 +1,4 @@
-// The pwa-prototype preflight reports the folder state and never fails or writes.
+// The building-pwa-prototypes preflight reports the folder state and never fails or writes.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const script = resolve(dirname(fileURLToPath(import.meta.url)), "..", "skills", "pwa-prototype", "scripts", "preflight.mjs");
+const script = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".claude", "skills", "building-pwa-prototypes", "scripts", "preflight.mjs");
 const preflight = (dir) => execFileSync(process.execPath, [script, dir], { encoding: "utf8" });
 
 test("an empty folder is a new prototype, and nothing is written", () => {

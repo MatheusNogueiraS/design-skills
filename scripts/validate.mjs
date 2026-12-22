@@ -1,6 +1,7 @@
 // Validates the structure of every skill against the Agent Skills specification
-// (https://agentskills.io/specification), the rules in CONTRIBUTING.md and the
-// eval requirements in SCOPE.md. Content that must never be published
+// (https://agentskills.io/specification), Anthropic's skill authoring best practices
+// (https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices),
+// the rules in CONTRIBUTING.md and the eval requirements in SCOPE.md. Content that must never be published
 // (credentials, private links, company names) is checked by scripts/guard.mjs.
 //
 // Usage: npm run validate [-- --quiet]
@@ -19,6 +20,15 @@ const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED = ["claude", "anthropic"];
 const IGNORED_DIRS = new Set([".git", "node_modules"]);
 const MIN_EVALS_PUBLISHED = 3;
+// Best practices: reference files longer than 100 lines start with a table of contents.
+const TOC_MIN_LINES = 100;
+const TOC_RE = /^#{1,6}\s*(contents|table of contents)\b/im;
+// Fields of the Agent Skills specification; anything else is a typo or tool-specific.
+const ALLOWED_FIELDS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
+// The description is injected into the system prompt: always third person.
+const FIRST_OR_SECOND_PERSON_RE = /(^|[.!?]\s+)(I|We|You)\s|\b(I can|I will|I'll|we can|you can|you'll|let me)\b/i;
+// Windows-style paths (a\b.md) break on other systems: always forward slashes.
+const BACKSLASH_PATH_RE = /[A-Za-z0-9_.-]+\\[A-Za-z0-9_.\\-]+\.(md|mjs|cjs|js|ts|py|json|sh|html|css)\b/;
 const quiet = process.argv.includes("--quiet");
 
 const errors = [];
@@ -57,10 +67,7 @@ const CHECK_TYPES = new Set(["contains", "not_contains", "regex"]);
 function checkEvals(dir, name, { required }) {
   const file = join(dir, "evals", "evals.json");
   const where = rel(file);
-  if (!existsSync(file)) {
-    if (required) fail(rel(dir), `published skills need ${MIN_EVALS_PUBLISHED}+ evals in evals/evals.json (see templates/skill/evals/)`);
-    return;
-  }
+  if (!existsSync(file)) return fail(rel(dir), `every skill needs evals/evals.json, ${MIN_EVALS_PUBLISHED}+ evals to publish (see templates/skill/evals/)`);
   let data;
   try {
     data = JSON.parse(readFileSync(file, "utf8"));
@@ -104,6 +111,10 @@ function checkSkill(file, { isTemplate = false } = {}) {
   const { text, data, error } = frontmatter(file);
   if (error) return fail(where, error);
 
+  for (const key of Object.keys(data)) {
+    if (!ALLOWED_FIELDS.has(key)) fail(where, `unknown frontmatter field \`${key}\` (allowed: ${[...ALLOWED_FIELDS].join(", ")})`);
+  }
+
   // name
   const { name, description, compatibility, metadata } = data;
   if (typeof name !== "string" || name.length === 0) fail(where, "missing `name`");
@@ -112,13 +123,15 @@ function checkSkill(file, { isTemplate = false } = {}) {
     if (!NAME_RE.test(name)) fail(where, "`name` may only use a-z, 0-9 and single hyphens, and cannot start or end with a hyphen");
     if (!isTemplate && name !== folder) fail(where, `\`name\` is "${name}" but the folder is "${folder}"; they must match`);
     for (const word of RESERVED) if (name.includes(word)) fail(where, `\`name\` cannot contain the reserved word "${word}"`);
+    if (!isTemplate && !/^[a-z0-9]+ing(-|$)/.test(name)) fail(where, `\`name\` "${name}" should start with a gerund (verb + -ing), for example "organizing-flows"`);
   }
 
   // description
   if (typeof description !== "string" || description.trim().length === 0) fail(where, "missing `description`");
   else {
     if (description.length > 1024) fail(where, `\`description\` is ${description.length} characters (max 1024)`);
-    if (/[<>]/.test(description)) fail(where, "`description` cannot contain < or >");
+    if (/[<>]/.test(description)) fail(where, "`description` cannot contain < or > (no XML tags)");
+    if (FIRST_OR_SECOND_PERSON_RE.test(description)) fail(where, "`description` must be in the third person (\"Builds...\", not \"I can...\" or \"You can...\")");
   }
 
   // optional fields
@@ -139,12 +152,21 @@ function checkSkill(file, { isTemplate = false } = {}) {
   if (bytes >= MAX_BYTES) fail(where, `${bytes} bytes (keep SKILL.md under ${MAX_BYTES}; move detail to references/)`);
 
   // location
-  if (!isTemplate && rel(dir).split("/").length !== 2) fail(where, "skills live at skills/<skill-name>/SKILL.md");
+  if (!isTemplate && rel(dir).split("/").length !== 3) fail(where, "skills live at .claude/skills/<skill-name>/SKILL.md");
 
   // relative links inside the skill
+  const evalFiles = join(dir, "evals") + sep;
   for (const md of walk(dir)) {
     if (!md.endsWith(".md")) continue;
     const content = readFileSync(md, "utf8");
+    if (!md.startsWith(evalFiles)) {
+      const lines = content.split("\n");
+      if (md !== file && lines.length > TOC_MIN_LINES && !TOC_RE.test(lines.slice(0, 20).join("\n"))) {
+        fail(rel(md), `${lines.length} lines: files over ${TOC_MIN_LINES} lines start with a "## Contents" list`);
+      }
+      const bad = content.match(BACKSLASH_PATH_RE);
+      if (bad) fail(rel(md), `"${bad[0]}" uses backslashes: write paths with forward slashes`);
+    }
     for (const [, target] of content.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^(https?:|mailto:|#)/.test(target)) continue;
       const clean = target.split("#")[0];
@@ -164,7 +186,7 @@ function checkSkill(file, { isTemplate = false } = {}) {
 
 // 1. Skills
 const names = new Map();
-const skillsDir = join(root, "skills");
+const skillsDir = join(root, ".claude", "skills");
 let skillCount = 0;
 if (existsSync(skillsDir)) {
   for (const file of walk(skillsDir)) {

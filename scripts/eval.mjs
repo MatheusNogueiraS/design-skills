@@ -12,12 +12,14 @@
 //   --min-pass <0-1>               pass rate the skill must reach (default: 0.8)
 //   --parallel <n>                 runs at the same time (default: 2)
 //   --timeout <seconds>            per run (default: 600)
+//   --model <name>                 model for the claude agent: haiku, sonnet, opus or a full id
 //   --dry-run                      show what would run, call no agent
 //
 // Custom agent: --agent custom with EVAL_AGENT_CMD set to a command that reads
 // the prompt on stdin and prints the answer (and EVAL_SKILLS_DIR, the folder
 // where that agent looks for project skills; default .agents/skills).
-// EVAL_MODEL is passed to the claude agent as --model.
+// --model (or EVAL_MODEL) is passed to the claude agent as --model. Grading always
+// uses the default model (or EVAL_GRADER_MODEL), so a small model is not graded by itself.
 //
 // Exit codes: 0 passes, 1 below the minimum pass rate, 2 bad usage,
 // 3 the agent could not run (no score is reported).
@@ -42,7 +44,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const AGENTS = {
   claude: {
     command: "claude",
-    args: () => ["-p", "--output-format", "text", "--permission-mode", "bypassPermissions", ...(process.env.EVAL_MODEL ? ["--model", process.env.EVAL_MODEL] : [])],
+    args: (model = process.env.EVAL_MODEL) => ["-p", "--output-format", "text", "--permission-mode", "bypassPermissions", ...(model ? ["--model", model] : [])],
     skillsDir: ".claude/skills",
     env: (env) => {
       const copy = { ...env };
@@ -267,16 +269,20 @@ const { values, positionals } = parseArgs({
     parallel: { type: "string", default: "2" },
     timeout: { type: "string", default: "600" },
     "dry-run": { type: "boolean", default: false },
+    model: { type: "string" },
     "skills-root": { type: "string" }, // used by the tests
   },
 });
 
+if (values.model) process.env.EVAL_MODEL = values.model; // read by the claude agent's args
 const skillName = positionals[0];
 if (!skillName) {
-  console.error("Usage: npm run eval -- <skill-name> [--agent claude|codex|custom] [--runs n] [--only 1,2] [--no-baseline] [--dry-run]");
+  console.error("Usage: npm run eval -- <skill-name> [--agent claude|codex|custom] [--runs n] [--only 1,2] [--no-baseline] [--model haiku|sonnet|opus] [--dry-run]");
   process.exit(2);
 }
 const agent = AGENTS[values.agent];
+// "" (not undefined) skips the EVAL_MODEL default: the grader runs on the default model.
+const grader = values.agent === "claude" ? { ...agent, args: () => agent.args(process.env.EVAL_GRADER_MODEL || "") } : agent;
 if (!agent) {
   console.error(`Unknown agent "${values.agent}". Use claude, codex or custom.`);
   process.exit(2);
@@ -285,9 +291,9 @@ if (values.agent === "custom" && !process.env.EVAL_AGENT_CMD) {
   console.error("--agent custom needs EVAL_AGENT_CMD: a command that reads the prompt on stdin and prints the answer.");
   process.exit(2);
 }
-const skillDir = findSkill(skillName, values["skills-root"] ? resolve(values["skills-root"]) : join(root, "skills"));
+const skillDir = findSkill(skillName, values["skills-root"] ? resolve(values["skills-root"]) : join(root, ".claude", "skills"));
 if (!skillDir) {
-  console.error(`Skill "${skillName}" not found under skills/.`);
+  console.error(`Skill "${skillName}" not found under .claude/skills/.`);
   process.exit(2);
 }
 const evalsFile = join(skillDir, "evals", "evals.json");
@@ -324,7 +330,7 @@ const results = await pool(
       process.stdout.write(`  eval ${p.ev.id}  ${p.config.padEnd(13)}  run ${p.run}  AGENT ERROR: ${reason}\n`);
       return { ...p, agentError: reason, seconds: exec.seconds };
     }
-    const grading = await gradeRun({ grader: agent, ev: p.ev, runDir, response: exec.stdout, timeoutMs });
+    const grading = await gradeRun({ grader, ev: p.ev, runDir, response: exec.stdout, timeoutMs });
     process.stdout.write(`  eval ${p.ev.id}  ${p.config.padEnd(13)}  run ${p.run}  ${pct(grading.summary.pass_rate).padStart(4)}  (${Math.round(exec.seconds)}s)\n`);
     return { ...p, grading, seconds: exec.seconds };
   }),
