@@ -48,9 +48,9 @@ Every file is optional: a freelancer with no design system can start with `produ
 
 ## Quality
 
-Every skill goes through two harnesses before it is published.
+Every skill goes through two harnesses before it is published, after a pre-check that blocks duplicates before any work starts.
 
-**Evals.** Each skill ships its own tests in `evals/evals.json`. The eval harness runs them in a real agent, with and without the skill, grades the results and reports whether the skill beats the agent on its own. A skill is published only at 80% or more over 3 runs. Same format as Anthropic's skill-creator.
+**Evals.** Each skill ships its own tests in `evals/evals.json`. The eval harness runs them in a real agent, with and without the skill, grades the results and reports whether the skill beats the agent on its own. A skill is published only at 80% or more over 3 runs on Haiku, Sonnet and Opus. Same format as Anthropic's skill-creator.
 
 ```
 npm run eval -- <skill-name>
@@ -62,7 +62,7 @@ Details in [`CONTRIBUTING.md`](CONTRIBUTING.md#evals).
 
 ## Contributing
 
-Read [`SCOPE.md`](SCOPE.md) for what belongs here and [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a skill is built, tested and published. Found something sensitive? See [`SECURITY.md`](SECURITY.md).
+Read [`SCOPE.md`](SCOPE.md) for what belongs here and [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a skill is built, tested and published. Skills live in [`.claude/skills/`](.claude/skills) and follow Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). A new skill starts with `npm run skill:precheck`, which checks that nothing in the repo already does it; in Claude Code, the `authoring-skills` skill and a hook walk you through the rest. Found something sensitive? See [`SECURITY.md`](SECURITY.md).
 
 ## License
 

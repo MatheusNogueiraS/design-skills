@@ -1,6 +1,6 @@
 ---
-name: skill-name
-description: "Does X for Y. Use when the user asks to [task, in the words a designer would use], mentions [keywords], or shares [kind of input]."
+name: doing-something
+description: "Does X for Y (third person, never 'I' or 'you'). Use when the user asks to [task, in the words a designer would use], mentions [keywords], or shares [kind of input]."
 license: MIT
 # compatibility: "Works best with a design-tool MCP server; falls back to screenshots."  (optional, max 500 characters)
 metadata:
@@ -9,7 +9,7 @@ metadata:
   internal: "true"
 ---
 
-# Skill name
+# Doing something
 
 One or two sentences: what this skill produces and why it matters.
 
@@ -35,7 +35,7 @@ Ask for a missing required input once, then stop.
 2. ...
 3. ...
 
-For details the agent only needs sometimes, link a file in `references/` from the step that needs it, for example: read [references/criteria.md](references/criteria.md) when scoring.
+For details the agent only needs sometimes, link a file in `references/` from the step that needs it, for example: read [references/criteria.md](references/criteria.md) when scoring. A reference file over 100 lines starts with a `## Contents` list. Name MCP tools in full, `Server:tool` (for example `Figma:use_figma`).
 
 ## Output
 

@@ -1,4 +1,4 @@
-// Checks that the skills CLI (npx skills) finds every skill in skills/, the same
+// Checks that the skills CLI (npx skills) finds every skill in .claude/skills/, the same
 // way it will when someone runs `npx skills add MatheusNogueiraS/design-skills`.
 // Runs the same on Windows, macOS and Linux.
 //
@@ -20,7 +20,7 @@ function countSkills(dir) {
   return count;
 }
 
-const expected = countSkills(join(root, "skills"));
+const expected = countSkills(join(root, ".claude", "skills"));
 if (expected === 0) {
   console.log("No skills yet, nothing to discover.");
   process.exit(0);
@@ -43,7 +43,7 @@ const plain = output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
 const found = Number(plain.match(/Found (\d+) skill/)?.[1] ?? 0);
 if (found !== expected) {
   console.error(output);
-  console.error(`FAIL: skills/ has ${expected} SKILL.md file(s) but the skills CLI found ${found}.`);
+  console.error(`FAIL: .claude/skills/ has ${expected} SKILL.md file(s) but the skills CLI found ${found}.`);
   process.exit(1);
 }
 console.log(`PASS: the skills CLI finds all ${expected} skill(s).`);

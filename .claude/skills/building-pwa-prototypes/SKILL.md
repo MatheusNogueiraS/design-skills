@@ -1,5 +1,5 @@
 ---
-name: pwa-prototype
+name: building-pwa-prototypes
 description: "Builds and publishes clickable prototypes from a design file that open on a phone like an installed app (PWA): full screen, own icon, status bar in each screen's color, app-like transitions, a flow with conditional rules and test scenarios. Checks first that the working folder has everything running (Node, git, GitHub, design-tool connection, hosting). Use when starting a new prototype, turning a prototype into an app on the home screen (protótipo, PWA, instalar na tela inicial), fixing the phone status bar (white band, colored or blurred top), adding screen transitions, adding a flow rule or a test scenario, or publishing the prototype (GitHub, Vercel or another host)."
 license: MIT
 compatibility: "Needs Node.js 22.18+ and git. Best with the official Figma MCP server (reads screens, texts and tokens); without it, works from exported frames or screenshots with tokens typed by hand. Publishing needs GitHub (gh CLI or a GitHub MCP connection) and a static host: Vercel, Netlify or Cloudflare Pages (CLI or MCP), or GitHub Pages."
@@ -32,7 +32,7 @@ Builds a clickable prototype as a static site that, installed on the home screen
 
 1. **Preflight, always first.**
    1. Run `node <this skill's folder>/scripts/preflight.mjs` from the working folder. It reads only, and reports Node, npm, git, GitHub, hosting and what is already in the folder.
-   2. Test the design tool yourself: call the design-tool MCP server's identity tool (for Figma, `whoami`).
+   2. Test the design tool yourself: call the design-tool MCP server's identity tool (for Figma, `Figma:whoami`).
    3. Show the user one short table: each check, its state as the tool reported it, and the fix for what is missing. Never call the folder ready while a check the task needs is missing or a warning is open.
    4. **Block only on what the task needs.** Building needs Node, npm and the design (or its fallback). Publishing also needs GitHub and the host. Report the rest and go on.
    5. For each missing piece, guide the user one step at a time and test again after each one; read [references/connections.md](references/connections.md). If they choose to go on without it, note it in the prototype's `README`.

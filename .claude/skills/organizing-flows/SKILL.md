@@ -1,5 +1,5 @@
 ---
-name: organize-flow
+name: organizing-flows
 description: "Lays out a user flow or journey on a design canvas with one fixed look (dark sections, big titles, a 128 px grid, colored connectors), without changing its logic: never adds, removes or reroutes a connection, never resizes a screen. Use when the user asks to organize, tidy, align, clean up or lay out a flow, a journey or a flow page (organiza o fluxo, arruma a jornada, coloca em formato de jornada), shares a messy flow in a design tool, or wants a flow ready for handoff."
 license: MIT
 compatibility: "Best with a design-tool MCP server that can move nodes and edit connectors (for example Figma): it reads the real connections and applies the layout in place. Without one, it returns the layout as a column/row grid with x, y for every element, to apply by hand, from a screenshot, an export or a description."

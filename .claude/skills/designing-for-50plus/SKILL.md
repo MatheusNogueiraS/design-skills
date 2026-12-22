@@ -1,5 +1,5 @@
 ---
-name: design-for-50plus
+name: designing-for-50plus
 description: "Builds and adjusts screens and short journeys for Brazilian users aged 50+ in classes C and D (low digital literacy, reading glasses, simple phones), applying the rules while the screen is being made, directly in the design, with a short note in the chat instead of a report. Use whenever the user asks to create, build, draw, lay out, change, fix or bring to the current standard a screen, a flow or part of a screen (cria a tela, monta o fluxo, ajusta, coloca no padrão) for older users, aposentados, the 50+ public, classes C/D or low-literacy users, or for a product whose design context says that is its audience, including while building in a design tool over an MCP connection. Also use for a quick look at a screen in progress and, only when asked, for a full written audit of a journey."
 license: MIT
 compatibility: "Best with a design-tool MCP server that can write to the file (for example Figma): it builds and changes the screens in place and reads exact sizes and colors. Without one, it builds the screens as an HTML file at 360 × 640 and works from screenshots or descriptions."

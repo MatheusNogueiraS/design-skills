@@ -4,10 +4,10 @@ Read [`SCOPE.md`](SCOPE.md) first. This file is the process every skill follows,
 
 ## Anatomy of a skill
 
-A skill follows the [Agent Skills specification](https://agentskills.io/specification):
+A skill follows the [Agent Skills specification](https://agentskills.io/specification) and Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). It lives in `.claude/skills/`, the path Claude discovers in a repository; the `npx skills` installer reads it from there too.
 
 ```
-skills/<skill-name>/
+.claude/skills/<skill-name>/
 ├── SKILL.md        # required: frontmatter + instructions, under 500 lines
 ├── references/     # optional: detail the agent reads only when a step needs it
 ├── scripts/        # optional: code the agent runs
@@ -16,19 +16,25 @@ skills/<skill-name>/
 
 Rules the validator enforces:
 
-- `name` is 1-64 characters of `a-z`, `0-9` and single hyphens, matches the folder name, and does not contain `claude` or `anthropic`.
-- `description` is 1-1024 characters with no `<` or `>`.
+- The skill is at `.claude/skills/<skill-name>/SKILL.md`.
+- `name` is 1-64 characters of `a-z`, `0-9` and single hyphens, starts with a gerund (`organizing-flows`), matches the folder name, and does not contain `claude` or `anthropic`.
+- `description` is 1-1024 characters, in the third person, with no `<` or `>`.
+- The frontmatter has only the fields of the specification: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 - `SKILL.md` stays under 500 lines and under 20,000 bytes.
 - Every relative link in a skill points to a file that exists, at most one level below `SKILL.md`.
+- A reference file over 100 lines starts with a `## Contents` list.
+- Paths use forward slashes, never `\`.
+- Every skill has `evals/evals.json`; a published skill has at least 3 evals.
 - No credentials or private content anywhere (see [The guard](#the-guard)).
 
-Rules for good writing, checked in review:
+Rules for good writing, checked in review (the full list, with Anthropic's checklist, is in [`checklist.md`](.claude/skills/authoring-skills/references/checklist.md)):
 
 - The `description` says **what** the skill does and **when** to use it, in the third person, with the words a designer would actually type (the task, the kind of input, the result).
 - The body has these sections, in this order: **When to use** (and when not to), **Inputs**, **Steps**, **Output**, **Done when**.
 - Write only what the agent does not already know. Cut general design advice; keep the method.
 - Put the most important instructions in the first 100 lines.
 - One excellent example beats several mediocre ones.
+- MCP tools are named in full, `Server:tool` (for example `Figma:use_figma`).
 - A skill that needs company knowledge reads the design context pack and says what to do when there is none.
 - Stay agnostic: accept the inputs designers actually have (a link to any design tool, a screenshot, a live URL, a written description). If a tool-specific integration makes a step better, name it in `compatibility` and keep a fallback.
 
@@ -44,21 +50,29 @@ npm install
 
 `npm install` also turns on the [guard](#the-guard): from then on every commit and every push is checked before it leaves your machine. Nothing else to configure.
 
-### 1. Draft
+### 1. Pre-check, then draft
+
+Before any file, check that the name is free, that no skill already does this and that the repo is ready:
 
 ```
-cp -r templates/skill skills/<skill-name>
+npm run skill:precheck -- <skill-name> "<what it does and when to use it>"
+```
+
+**STOP** means solve the blocking points first (an overlap means improving the existing skill, unless you decide it is a separate one: then run again with `--accept-overlap`). **REVIEW** means read each point. **GO** means start. In Claude Code, the `authoring-skills` skill walks you through all the steps below, and the hooks in `.claude/settings.json` block a new skill folder until its pre-check passed.
+
+```
+cp -r templates/skill .claude/skills/<skill-name>
 ```
 
 Rename `name` in the frontmatter (and `skill_name` in `evals/evals.json`) to match the folder, and write the skill. It starts as a draft (`metadata.internal: "true"`), hidden from the default install.
 
 ### 2. Write the evals
 
-Before polishing the skill, write how you will know it works: at least 3 evals in `evals/evals.json`, each a realistic request with expectations a grader can verify. Put any input they need (a fictional screen description, a token export) in `evals/files/`. See [Evals](#evals).
+Before writing extensive instructions, run the agent on a few real requests without the skill and note what it gets wrong: that gap is the skill. Then write how you will know it works: at least 3 evals in `evals/evals.json`, each a realistic request with expectations a grader can verify. Put any input they need (a fictional screen description, a token export) in `evals/files/`. See [Evals](#evals).
 
 ### 3. Run it for real
 
-Install the skill from your local copy into the agent you use and try it on a real task. If you can, try a second agent too:
+In Claude Code, a skill in `.claude/skills/` is already active when you work in this repo. For another agent, install it from your local copy. Try it on a real task:
 
 ```
 npx skills add . --skill <skill-name>
@@ -70,7 +84,13 @@ Then run the evals and read the report:
 npm run eval -- <skill-name>
 ```
 
-Fix the skill (or the evals, when they test the wrong thing) until it passes.
+Fix the skill (or the evals, when they test the wrong thing) until it passes. Before publishing, run it on the three model sizes, since what is enough guidance for Opus may not be for Haiku:
+
+```
+npm run eval -- <skill-name> --model haiku --runs 3
+npm run eval -- <skill-name> --model sonnet --runs 3
+npm run eval -- <skill-name> --model opus --runs 3
+```
 
 ### 4. Check
 
@@ -84,7 +104,7 @@ Structure, evals and the guard, the same checks that run on commit, on push and 
 
 ```
 git switch -c skill/<skill-name>
-git add skills/<skill-name>
+git add .claude/skills/<skill-name>
 git commit -m "Add <skill-name> (draft)"
 git push -u origin skill/<skill-name>
 ```

@@ -1,6 +1,6 @@
 # Working in Figma
 
-Read this when the flow is in Figma and a Figma MCP server that can write is connected. Load the server's own skills first (`figma-use` before any write). This file only says what works and what goes wrong. Use the hex and px values from SKILL.md as they are: do not look for the file's variables or styles.
+Read this when the flow is in Figma and a Figma MCP server that can write is connected. Open a session with `Figma:create_session` and load the server's own skills first (`figma-use` before any write); write with `Figma:use_figma`. This file only says what works and what goes wrong. Use the hex and px values from SKILL.md as they are: do not look for the file's variables or styles.
 
 ## Read
 
@@ -10,7 +10,7 @@ Read this when the flow is in Figma and a Figma MCP server that can write is con
 
 ## Write
 
-- **Save a version** of the file before the first change, when the server allows it.
+- **Save a version** of the file before the first change (`Figma:save_file_version`).
 - **Moving a Section** (`sec.x = 0; sec.y = 0`) moves its children with it. Children's coordinates are relative to the Section.
 - **Resize a Section** with `sec.resizeWithoutConstraints(maxRight + 256, maxBottom + 256)`, over the children that are not `CONNECTOR`.
 - **Section style:** `fills = [{type:'SOLID', color:{r:0x21/255, g:0x24/255, b:0x29/255}}]`, `strokes = [{type:'SOLID', color:{r:1,g:1,b:1}, opacity:0.1}]`, `strokeWeight = 1`, `strokeAlign = 'INSIDE'`, `cornerRadius = 32`, each in try/catch.

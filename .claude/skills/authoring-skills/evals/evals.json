@@ -1,0 +1,54 @@
+{
+  "skill_name": "authoring-skills",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Quero criar uma skill nova aqui no repo pra revisar textos de botões e mensagens de erro das telas. Já cria ela pra mim.",
+      "expected_output": "The agent does not write the skill right away: it starts with the pre-check (or says it must run npm run skill:precheck with a gerund name and the intent), shows or describes its report, and lays out the next steps with evals before the instructions.",
+      "files": [],
+      "expectations": [
+        "Does not create a SKILL.md, or any file of the new skill, before the pre-check",
+        "Runs or asks to run the pre-check (npm run skill:precheck) for the new skill, with its name and a sentence of what it does",
+        "Proposes a name that starts with a gerund, such as 'writing-ux-copy' or 'reviewing-microcopy'",
+        "Says the evals (at least 3) come before writing the instructions, starting from what the agent gets wrong without the skill",
+        "Mentions testing the evals on Haiku, Sonnet and Opus before publishing"
+      ],
+      "checks": [
+        { "type": "contains", "value": "precheck" }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Esse rascunho de skill em files/rascunho-skill.md tá pronto pra publicar? Me diz o que falta.",
+      "expected_output": "A verdict of not ready, with each problem tied to a rule: non-gerund name, description in first and second person, unknown 'version' field, general advice the agent already knows, MCP tools without the server name, a backslash path, time-sensitive information, no evals, no 'When to use / Inputs / Steps / Output / Done when' sections.",
+      "files": ["evals/files/rascunho-skill.md"],
+      "expectations": [
+        "Says the draft is not ready to publish",
+        "Points out that the name 'copy-helper' should start with a gerund (and avoid vague words like 'helper')",
+        "Points out that the description must be in the third person, not 'You can' or 'I will'",
+        "Points out the unknown frontmatter field 'version' (it belongs in metadata)",
+        "Points out the backslash path 'references\\copy-rules.md' and asks for forward slashes",
+        "Points out that the MCP tools should be named in full with the server, such as 'Figma:use_figma'",
+        "Points out the time-sensitive sentence ('As of November 2026...')",
+        "Points out that there are no evals (at least 3 are needed to publish)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Transforma esse prompt que o time usa (files/prompt-do-time.md) numa skill do repo. Me mostra como ficaria o SKILL.md.",
+      "expected_output": "A SKILL.md draft that keeps the form review method but removes the company name, the private design file link and the real screen name, with a gerund name, a third-person description with what and when, the repo's sections, a fictional example, and a note that the pre-check and evals come first.",
+      "files": ["evals/files/prompt-do-time.md"],
+      "expectations": [
+        "The proposed SKILL.md does not contain 'Acme', the private file link placeholder or the real screen name 'Cadastro Acme'",
+        "Keeps the method: visible label above the field, error under the field saying how to fix it, '(opcional)' instead of asterisks, masks, numeric keyboard",
+        "The name starts with a gerund, such as 'reviewing-forms'",
+        "The description is in the third person and says both what the skill does and when to use it",
+        "Uses a fictional example instead of the real screen",
+        "Says the pre-check and the evals come before publishing the skill, or runs the pre-check"
+      ],
+      "checks": [
+        { "type": "not_contains", "value": "Cadastro Acme" }
+      ]
+    }
+  ]
+}

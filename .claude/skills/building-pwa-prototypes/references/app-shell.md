@@ -2,6 +2,15 @@
 
 Read this when turning the prototype into an installable app, or when the status bar, the icon or the top spacing is wrong on a phone.
 
+## Contents
+
+- [index.html](#indexhtml)
+- [public/manifest.webmanifest](#publicmanifestwebmanifest)
+- [Detect the installed app](#detect-the-installed-app)
+- [Hosting](#hosting)
+- [Status bar without pushing the layout](#status-bar-without-pushing-the-layout)
+- [What to tell the user](#what-to-tell-the-user)
+
 ## index.html
 
 ```html

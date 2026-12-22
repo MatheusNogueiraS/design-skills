@@ -4,7 +4,7 @@ Read this when the screens are in Figma and a Figma MCP server is connected. The
 
 ## Read
 
-1. Open a session on the file, then read the Section or frames the user gave: names, sizes, positions, connectors (climb from a connector's endpoint to the top-level frame).
+1. Open a session on the file (`Figma:create_session`), then read the Section or frames the user gave: names, sizes, positions, connectors (climb from a connector's endpoint to the top-level frame).
 2. For each text node: `fontSize`, `fontName`, `fills`, and the fill of the nearest ancestor with a solid fill, to compute contrast. Text with mixed styles: read each range.
 3. For each instance or frame with a reaction or a connector: its width and height, and the gap to the nearest other tappable element.
 4. Take a screenshot of each screen for the 5-second test.
@@ -12,7 +12,7 @@ Read this when the screens are in Figma and a Figma MCP server is connected. The
 
 ## Write
 
-- **Build and adjust in place.** The designer asked for the change: make it on the screen itself. Before changing an existing screen, save a version of the file (the server's save-version tool) so the change is one step to undo. New screens go next to the ones they follow, in journey order, built with the file's design system instances and auto layout.
+- **Build and adjust in place.** The designer asked for the change: make it on the screen itself. Before changing an existing screen, save a version of the file (`Figma:save_file_version`) so the change is one step to undo. New screens go next to the ones they follow, in journey order, built with the file's design system instances and auto layout.
 - **Detaching changes the node id.** `detachInstance()` returns a new frame with a new id, so the link the designer gave stops pointing at the screen: give them the new id in the reply.
 - **Screens with scrolling content keep a fixed height.** A screen often clips a very long child (a contract, terms) to its fixed height. Never switch it to hug: when you add content, grow the fixed height by what you added and move any absolutely positioned footer to the new bottom.
 - **Screens are often layers inside a larger instance** (one instance per step holding several screens). To add rows to such a screen, detach only its top level (`detachInstance()`) so you can insert new rows, and keep the nested design system instances linked.
