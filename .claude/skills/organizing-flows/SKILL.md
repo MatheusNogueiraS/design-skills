@@ -15,7 +15,7 @@ Turns a messy flow into a journey anyone can read left to right: where it starts
 
 **Screens are untouchable.** Never create, resize, rename the content of, or change a screen. No exception. Everything else (position, connections, titles, sections, notes) serves a readable journey.
 
-Everything this skill needs is in this folder: every color is a hex value and every space is in px. The only outside reference is the team UI kit's annotation component (see "Annotations"). The designer's explicit request in the chat overrides anything here except the rule above.
+Every color here is hex and every space px. The only outside reference is the team UI kit (title and annotation components, see "Annotations"). The designer's explicit request overrides anything here except the rule above.
 
 ## Do and don't
 
@@ -42,7 +42,7 @@ Apply it to every section you organize, replacing any other style. Values are ab
 | --- | --- |
 | Section | Fill `#212429`; stroke `#FFFFFF` at 10% opacity, 1 px, inside; corner radius 32. Named after the journey it holds ("Primeiro acesso") |
 | Section title | First element inside the section, same text as its name. Poppins Bold 96, line height 128, `#FFFFFF`, at x 256, y 256 |
-| Group title | Vertical stack, gap 24, 122 px tall: the text in Poppins Medium 60, line height auto, letter spacing −1.4 px, `#FFFFFF`; under it a `#FFFFFF` bar, 8 px tall, full width. Text is verb + object ("Informar CPF") |
+| Group title | The UI kit’s "Título" component, variant Default (Erro for a group that only holds errors), text in its "Titulo da tela" layer, width = the group’s extent. Without the kit: a vertical stack, gap 24, 122 px tall, text Poppins Medium 60, letter spacing −1.4 px, `#FFFFFF`, over an 8 px `#FFFFFF` bar. Text is verb + object ("Informar CPF") |
 | Connector, main | `#4394FF`, solid |
 | Connector, "no" | `#CE2F23`, solid |
 | Connector, secondary | `#C8CBD0`, solid |
@@ -107,17 +107,17 @@ Worked examples: [references/rules.md](references/rules.md).
 
 Every rule, observation, business note, tagging or explanation in a flow is an annotation component, placed **in the path**: the line that went to the screen arrives at the annotation, and a line of the same color leaves the annotation for the screen. The annotation takes its own column right before the screen it explains, tops aligned. No post-it, loose note, callout or rule table stays next to a screen.
 
-- **The component:** "Anotação", in the team UI kit (`Genesis UI Kit`, page "Organização figma"): [component in the UI kit](https://www.figma.com/design/ultbEeKkge1dts1Pxxr6xH/Genesis-UI-Kit?node-id=2015-9345). Library key `28e9d93b48e12f1ff5303ac5b2bb3d406343a791`. It is 360 px wide and grows with its content.
+- **The UI kit:** `Genesis UI Kit`, page "Organização figma" ([annotation component](https://www.figma.com/design/ultbEeKkge1dts1Pxxr6xH/Genesis-UI-Kit?node-id=2015-9345)). Library keys: "Anotação" `28e9d93b48e12f1ff5303ac5b2bb3d406343a791` (360 px wide, grows with its content); "Título" Default `2edb43bd951d9784bd6ec3825c5ac325b0031a7e`, Erro `0920e0b225876ad0af7e7a3cf16f438435dc17a2`. Every group title is a "Título" instance: replace title frames made by hand.
 - **Sections:** Regra (business rules, validations, mandatory conditions), Interação (system behavior), Acessibilidade, Conteúdo (text, tone, messages), Desenvolvimento (technical notes), Link, and Tagueamento (Page name, Track stage, Track action). Each has a boolean property: turn on only the ones you fill, turn the others off.
 - **Text:** copy the note as it is, without its prefix ("Obs.:", "🔭 Observações:"), into the section that fits (a rule into Regra, a link into Link). Do not rewrite or fix it. A table of rules becomes lines of text in Regra, one row per line.
 - **Which screen:** the one the note was attached to or placed over. When the note talks about a field that only appears in another screen of the same stretch, it goes before that screen, and the report says so.
 - **Without the component** (no UI kit access, or another tool): a frame with the same structure (`#2C2C2C` fill, radius 16, padding 24, a colored uppercase tag above each text, white text). Say so in the report.
-- **Tagging requests** ("tagueia as telas"): one annotation before each screen, with only Tagueamento on, in the same layout.
+- **Tagging** ("tagueia as telas"): one annotation before each screen, only Tagueamento on.
 
 ## Inputs
 
 - **The flow:** a section or page in a design tool (link, selection, name), a screenshot or export, or a written list of screens and connections.
-- Nothing else. Do not look for or ask for a spec, tokens or a design context: the look and the rules above are complete.
+- Nothing else: no spec, tokens or design context. The look and rules above are complete.
 
 ## Steps
 
@@ -125,19 +125,19 @@ Every rule, observation, business note, tagging or explanation in a flow is an a
 2. **Read the journey.** Real connections first, then the calls to action, then the current position and visual order, then the titles. Find the start, the screen that opens the sub-journeys, the sub-journeys, the end, the states, the modals, the errors and what triggers them.
 3. **Plan.** A column/row table for every element, then x, y from the real widths and heights: start, sub-journeys, end, annotations, modal backgrounds, ghost grouping, convergence and titles. List the lines to add, to point at a sheet or annotation, and to remove (labels only). Check that no planned line crosses another or runs over an element.
 4. **Simulate, then apply** in one pass: modal backgrounds, annotations, removed copies and sub-sections, positions, titles, connector ends, sides, colors and dash, section size and style. Apply only if nothing overlaps. If the section grew, push what is to the right or below it by the same amount, keeping 512 px. Without write access, stop at the plan (see Output).
-5. **Verify.** No overlap between any two non-connector elements; every screen has a line in and a line out, or is in the report; no connection the designer made was lost; no line over a screen or crossing another, in a screenshot of each part of the section; every connector colored by its role.
+5. **Verify.** No overlap; every screen has a line in and out, or is in the report; no designer connection lost; no line over a screen or crossing (screenshot each part); connectors colored by role.
 6. **Report, short** (see Output).
 
 ## Output
 
-With write access: a screenshot of the organized section and a short report. Without it: the grid table, the list of line changes, then the same report.
+With write access: a screenshot and a short report. Without it: the grid table, the line changes, then the report.
 
 The report has only the parts that have something:
 
 - **What changed:** the structure (start, sub-journeys, end), modal backgrounds, annotations created and which notes they replaced, copies and sub-sections removed, section size before and after.
 - **Inferred connections:** every line you added, with origin and destination, guesses marked.
 - **For the designer to decide:** screens with no clear next step; suggested titles; notes moved to another screen; labels removed; decisions without yes/no labels, or yes/no on a plain screen; negative questions ("Não tem conta?"); repeated names; empty texts; broken links in notes; loose or duplicated elements.
-- **Font or component:** when Poppins or the annotation component was not available and what replaced it.
+- **Font or component:** what replaced Poppins or a UI kit component that was not available.
 
 Example grid table (360 × 800 screens):
 
