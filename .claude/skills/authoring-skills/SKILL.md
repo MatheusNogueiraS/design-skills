@@ -14,6 +14,11 @@ The harness every skill in this repo goes through, from idea to pull request. It
 
 **Never write a file of a new skill before the pre-check passed and the designer saw its report.** The Claude Code hook in `.claude/settings.json` blocks it anyway.
 
+Scripts in this skill (run them, do not read them):
+
+- `scripts/precheck.mjs`: the pre-check of step 1, through `npm run skill:precheck`. Exit 0 is go or review, 1 is stop, 2 is bad usage or not inside the repo.
+- `scripts/hook.mjs`: called by Claude Code, never by hand. It points skill requests to this skill and blocks a new skill folder until its pre-check passed; edits to existing skills are never blocked.
+
 ## When to use
 
 - Creating a skill, porting one from elsewhere (a plugin, a spec, a prompt), renaming or restructuring skills, or checking whether a draft is ready to publish.
@@ -86,7 +91,7 @@ Follow `AGENTS.md`: branch `skill/<name>` from an up-to-date `main`, the templat
 
 ## Output
 
-The pre-check report, then the checklist with each step ticked or the reason it is open, then the eval summary and the PR link.
+The pre-check report, then the checklist with each step ticked or the reason it is open, then the eval summary and the PR link. Never collapse the checklist ("2–7 not started"): list every step, so the person sees what comes next, even when the work stops at the pre-check.
 
 ## Done when
 

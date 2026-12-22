@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { similarity } from "../scripts/precheck.mjs";
+import { similarity } from "../.claude/skills/authoring-skills/scripts/precheck.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const hook = join(root, "scripts", "hooks", "skill-authoring.mjs");
+const hook = join(root, ".claude", "skills", "authoring-skills", "scripts", "hook.mjs");
 
 test("similarity is high for the same job and low for an unrelated one", () => {
   const existing = "organizing flows Lays out a user flow on a design canvas: screens, decisions and connectors in a grid";
@@ -55,4 +55,5 @@ test("hook points a skill request to the authoring skill and stays quiet otherwi
   const ask = (prompt) => runHook(root, { hook_event_name: "UserPromptSubmit", prompt });
   assert.match(ask("Quero criar uma nova skill de copy").stdout, /authoring-skills/);
   assert.equal(ask("Organiza esse fluxo pra mim").stdout, "");
+  assert.equal(ask("Vamos validar o desenvolvimento da skill nova, o Organizing Flows").stdout, "", "names an existing skill");
 });

@@ -13,7 +13,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// .claude/skills/authoring-skills/scripts -> repo root
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const skillsDir = join(root, ".claude", "skills");
 // Where the verdict is recorded for the hook; ignored by git (.claude/* in .gitignore).
 export const PRECHECK_DIR = join(root, ".claude", "precheck");
@@ -64,6 +65,11 @@ function main() {
   const intent = rest.join(" ").trim();
   if (!name || !intent) {
     console.error('Usage: npm run skill:precheck -- <skill-name> "<what it does and when to use it>"');
+    process.exit(2);
+  }
+
+  if (!existsSync(join(root, "scripts", "validate.mjs"))) {
+    console.error(`Not inside the design-skills repo (no scripts/validate.mjs under ${root}). Run the pre-check from a clone of the repo.`);
     process.exit(2);
   }
 

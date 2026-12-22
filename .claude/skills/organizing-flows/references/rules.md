@@ -1,6 +1,22 @@
 # Worked examples
 
-Read this when a flow has decisions, branches that continue, paths that rejoin or branch titles. In the grids, each number is an element, `0` is an empty cell, and each row is a row of the canvas. All screens are 360 × 800 and decisions 360 × 240 unless said otherwise; main row at y 890.
+Read this when a flow has decisions, branches that continue, paths that rejoin, sub-journeys, notes, loose modals or lines that cross. In the grids, each number is an element, `0` is an empty cell, and each row is a row of the canvas. All screens are 360 × 800 and decisions 360 × 240 unless said otherwise; main row at y 890.
+
+## Contents
+
+- "To the right" is the set of destinations, not the nearest y
+- Empty space keeps the origin clear
+- Decision with "no" as the main journey
+- Decision whose main answer is in another group
+- Ghost grouping
+- Convergence and loops
+- A sibling already placed by another path
+- Annotations in the path
+- Branch titles
+- A journey with sub-journeys
+- Modal background
+- Lines that must not cross
+- The section grows
 
 ## "To the right" is the set of destinations, not the nearest y
 
@@ -72,15 +88,59 @@ Preparar  0     0      0         Aviso
 
 But when the already-placed destination is on **another row** (the line goes back up), the place right of the origin is free: the next isolated destination goes right of the origin, tops aligned. Going below would put it next to a screen that is not its origin.
 
-## Annotations
+## Annotations in the path
 
-An annotation belongs to the destination of its only outgoing connector; with none, to the element right of it on the same band. Annotation and element are one block that takes one column, with the 128 px gap between blocks. A connector arriving at the annotation counts as arriving at the element. The annotation → element line has the role of the line that arrives at the annotation and always leaves from the right. An annotation with no owner is reported and treated as a normal element.
+A note "Campos opcionais não passam por validação" sits over "Dados pessoais", which is reached from the "Editar" card of "Meu perfil".
+
+```
+Before                          After
+        [note]                  
+Meu perfil → Dados pessoais     Meu perfil → [Anotação: Regra] → Dados pessoais
+```
+
+The line that went to "Dados pessoais" now ends at the annotation; a new line of the same color leaves the annotation for the screen. The annotation takes its own column (360 px + 128 px), tops aligned with the screens. An existing annotation that already has a line out belongs to that line's destination; one with no owner is reported and treated as a normal element.
+
+A note about a field that only appears in a later screen (the TIN field that shows when a toggle is on) goes before that later screen, and the report says it moved.
 
 ## Branch titles
 
 "Acompanhar pedidos" leaves from "Validar pedidos" and is wider than it. Its title sits under "Validar pedidos", 256 px below its lowest element, starting in the column right of the origin. The next top-row title, "Escolher entrega", starts 256 px after the end of "Acompanhar pedidos", so main-path lines never cross the branch.
 
-Suggest a branch title (do not create one) when the branch has its own goal, 3 or more elements or its own decisions, or is the path of a different kind of user to the same goal.
+Add a branch title marked "(nome sugerido)" when the branch has its own goal, 3 or more elements or its own decisions, or is the path of a different kind of user to the same goal, and list it in the report.
+
+## A journey with sub-journeys
+
+"Meu perfil" lists four cards, each with "Editar": Dados pessoais, Contato, Endereço, Renda. After any edit the person reviews and confirms.
+
+```
+Início (nome sugerido)   Dados pessoais ............   Confirmação (nome sugerido)
+Login  Lock  Meu perfil  [card] → Dados → Salvar ──┐   Revisar  Modal  Sucesso
+                         Contato ...................│      ▲            Pendente
+                         [card] → Contato → SMS ────┤      │            Erro
+                         Endereço ..................│      │
+                         [card] → CEP → ... ────────┤      │
+                         Renda .....................│      │
+                         [card] → Renda → ... ──────┴──────┘ (all arrive at the bottom of Revisar)
+```
+
+- Each line to a sub-journey leaves from its card inside "Meu perfil"; the copy of the card that sat above each sub-journey is removed.
+- The sub-journeys start at the top row (title at y 640) and stack down, 256 px between the lowest element of one and the title of the next.
+- "Confirmação" starts 256 px after the widest sub-journey (a branch such as "Pedir comprovante" under "Endereço" counts), on the top row.
+- The four "Salvar" lines arrive at the **bottom** of "Revisar": they share its center vertical. Arriving at the left, each would bend at its own halfway point and they would cross.
+
+## Modal background
+
+"Telefone inválido" is a section holding only a bottom sheet, 360 × 320, triggered by "Continuar" in "Contato" (360 × 800).
+
+1. Create a frame 360 × 800, clipping content, at the modal's place in the grid (the column right of "Contato", under the main destination).
+2. Inside, from back to front: a copy of "Contato" at 0, 0; a `#000000` rectangle at 64%, 360 × 800; the sheet at x 0, y 800 − 320 = 480.
+3. Remove the empty section. The line from "Continuar" arrives at the left of the **sheet**.
+
+The copy is only context: never edit it. A modal frame that already has a background keeps it; only the line moves to the sheet.
+
+## Lines that must not cross
+
+The elbow of a line bends halfway between its ends. A long screen with notes on its left, reached from a column further left: the bend falls on the notes. Move the long screen's column right until the halfway point is in the empty gap, or turn the notes into an annotation in the path, which frees that gap.
 
 ## The section grows
 

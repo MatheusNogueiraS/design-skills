@@ -6,13 +6,13 @@
 //                     blocked until `npm run skill:precheck` passed for that name.
 // Edits to existing skills are never blocked. Reads the hook event on stdin.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.env.CLAUDE_PROJECT_DIR
   ? resolve(process.env.CLAUDE_PROJECT_DIR)
-  : resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+  : resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".."); // .claude/skills/authoring-skills/scripts -> repo root
 
 const CREATE_SKILL_RE = /\b(nova|novo|new|criar|crie|cria|create|adicionar|add|montar|desenvolver)\b.{0,40}\bskills?\b|\bskills?\b.{0,20}\b(nova|new)\b/i;
 const SKILL_PATH_RE = /\.claude[\\/]+skills[\\/]+([a-z0-9][a-z0-9-]*)/gi;
@@ -50,8 +50,17 @@ try {
   process.exit(0); // never break the session on a malformed event
 }
 
+// A prompt that names an existing skill ("organizing flows") is about that skill, not a new one.
+function namesExistingSkill(prompt) {
+  const dir = join(root, ".claude", "skills");
+  if (!existsSync(dir)) return false;
+  const text = prompt.toLowerCase().replace(/[-_]/g, " ");
+  return readdirSync(dir).some((name) => text.includes(name.replace(/-/g, " ")));
+}
+
 if (event.hook_event_name === "UserPromptSubmit") {
-  if (CREATE_SKILL_RE.test(event.prompt ?? "")) {
+  const prompt = event.prompt ?? "";
+  if (CREATE_SKILL_RE.test(prompt) && !namesExistingSkill(prompt)) {
     console.log(
       "This request is about creating a skill in this repo. Use the authoring-skills skill: " +
       "run the pre-check (npm run skill:precheck) and show its report before writing any file.",

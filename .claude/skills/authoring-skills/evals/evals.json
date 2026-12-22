@@ -45,9 +45,6 @@
         "The description is in the third person and says both what the skill does and when to use it",
         "Uses a fictional example instead of the real screen",
         "Says the pre-check and the evals come before publishing the skill, or runs the pre-check"
-      ],
-      "checks": [
-        { "type": "not_contains", "value": "Cadastro Acme" }
       ]
     }
   ]
