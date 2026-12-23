@@ -13,6 +13,14 @@ Built to work for any designer:
 - **Any company, any team size, with or without a design system.** Skills carry the method; your context stays private.
 - **Any OS.** Windows, macOS and Linux.
 
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| [`designing-for-50plus`](.claude/skills/designing-for-50plus/SKILL.md) | Builds and adjusts screens and short journeys for Brazilian users aged 50+ in classes C and D, applying the rules while the screen is made. |
+| [`organizing-flows`](.claude/skills/organizing-flows/SKILL.md) | Turns a messy flow on a design canvas into one readable journey with a fixed look, every screen connected from its call to action, without changing any screen. |
+| [`building-pwa-prototypes`](.claude/skills/building-pwa-prototypes/SKILL.md) | Builds and publishes clickable prototypes from a design file that open on a phone like an installed app. |
+
 ## Install
 
 Requires Node.js 22.20 or later.
@@ -26,6 +34,12 @@ npx skills add MatheusNogueiraS/design-skills --skill <skill-name> -g
 
 # See what is in the repo
 npx skills add MatheusNogueiraS/design-skills --list
+```
+
+To use a skill once without installing it, paste this into your agent, with the skill's name:
+
+```
+Run `npx skills use "https://github.com/MatheusNogueiraS/design-skills" --skill "<skill-name>"` and follow the generated skill instructions now. Read its complete output, redirecting it to a temporary file first if necessary. Resolve relative paths from the supporting-files directory it provides.
 ```
 
 ## How it works
