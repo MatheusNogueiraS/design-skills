@@ -6,7 +6,6 @@ compatibility: "Best with a design-tool MCP server that can write to the file (f
 metadata:
   author: MatheusNogueiraS
   version: "0.2.0"
-  internal: "true"
 ---
 
 # Design for the 50+ public
