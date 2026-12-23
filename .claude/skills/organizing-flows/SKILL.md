@@ -1,12 +1,11 @@
 ---
 name: organizing-flows
-description: "Turns a messy user flow or journey on a design canvas into one readable journey with a fixed look (dark sections, big titles, a 128 px grid, colored connectors): start, stacked sub-journeys and end in reading order, every screen connected from its call to action, modals shown over their origin screen, notes turned into annotation components placed in the path. Never creates, resizes or changes a screen, and never deletes an existing connection. Use when the user asks to organize, tidy, align, clean up or lay out a flow, a journey or a flow page (organiza o fluxo, arruma a jornada, coloca em formato de jornada), shares a messy flow in a design tool, or wants a flow ready for handoff."
+description: "Turns a messy user flow or journey on a design canvas into one readable journey with a fixed look (dark sections, big titles, a 128 px grid, colored connectors): start, stacked sub-journeys and end in reading order, every screen connected from its call to action, modals shown over their origin screen, notes turned into annotation components placed in the path. Never creates, resizes or changes a screen, and never deletes an existing connection. Use when the user asks to organize, tidy, align, clean up or lay out a flow, a journey or a flow page (organiza o fluxo, arruma a jornada, coloca em formato de jornada), shares a messy flow in a design tool, or wants a flow ready for handoff. Also without a design-tool connection: from an export, screenshot or list, it returns the positions and lines to apply by hand."
 license: MIT
-compatibility: "Best with a design-tool MCP server that can move nodes, create frames and edit connectors (for example Figma): it reads the real connections and applies the layout in place. Annotations use the team UI kit's annotation component when the file can import it, and an equivalent frame when it cannot. Without a connection, it returns the plan as a column/row grid with x, y for every element, to apply by hand, from a screenshot, an export or a description."
+compatibility: "Best with a design-tool MCP server that can move nodes, create frames and edit connectors (for example Figma): it reads the real connections and applies the layout in place. Annotations use the team UI kit's component, or an equivalent frame when the file cannot import it. Without a connection, it returns a column/row grid with x, y for every element."
 metadata:
   author: MatheusNogueiraS
-  version: "0.3.0"
-  internal: "true"
+  version: "0.3.1"
 ---
 
 # Organize a flow
@@ -67,7 +66,7 @@ Without Poppins, use the closest sans serif in the file (Inter, Roboto) at the s
 | Group title → next group title below it | 256 px from the lowest element of the group above |
 | Annotation | Its own column, right before the screen it explains, tops aligned, 128 px on each side |
 
-Elements on the same row align by their **top**, whatever their height. Never center a short element against a tall one.
+Elements on the same row align by their **top**. Never center a short element against a tall one.
 
 ## The journey
 
@@ -156,6 +155,6 @@ Example grid table (360 × 800 screens):
 - [ ] Start, sub-journeys and end are in reading order; the end is on the top row, right of the sub-journeys
 - [ ] Every note is an annotation in the path, before its screen
 - [ ] No line over a screen, no two lines crossing, no label over a screen
-- [ ] Every section, title and connector has the look above, in hex and px
+- [ ] Every section, title and connector has the look above
 - [ ] No two non-connector elements overlap
 - [ ] The report lists what the designer must decide, or says there is nothing

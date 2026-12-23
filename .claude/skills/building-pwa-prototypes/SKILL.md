@@ -6,7 +6,6 @@ compatibility: "Needs Node.js 22.18+ and git. Best with the official Figma MCP s
 metadata:
   author: MatheusNogueiraS
   version: "0.1.0"
-  internal: "true"
 ---
 
 # PWA prototype from a design file

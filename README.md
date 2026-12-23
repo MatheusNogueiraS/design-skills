@@ -18,6 +18,8 @@ Built to work for any designer:
 | Skill | What it does |
 | --- | --- |
 | [`designing-for-50plus`](.claude/skills/designing-for-50plus/SKILL.md) | Builds and adjusts screens and short journeys for Brazilian users aged 50+ in classes C and D, applying the rules while the screen is made. |
+| [`organizing-flows`](.claude/skills/organizing-flows/SKILL.md) | Turns a messy flow on a design canvas into one readable journey with a fixed look, every screen connected from its call to action, without changing any screen. |
+| [`building-pwa-prototypes`](.claude/skills/building-pwa-prototypes/SKILL.md) | Builds and publishes clickable prototypes from a design file that open on a phone like an installed app. |
 
 ## Install
 

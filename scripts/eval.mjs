@@ -44,7 +44,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const AGENTS = {
   claude: {
     command: "claude",
-    args: (model = process.env.EVAL_MODEL) => ["-p", "--output-format", "text", "--permission-mode", "bypassPermissions", ...(model ? ["--model", model] : [])],
+    // Project settings only: user-level skills and plugins (often older copies of these
+    // same skills) would otherwise leak into both runs and hide the skill's effect.
+    args: (model = process.env.EVAL_MODEL) => ["-p", "--output-format", "text", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", ...(model ? ["--model", model] : [])],
     skillsDir: ".claude/skills",
     env: (env) => {
       const copy = { ...env };
